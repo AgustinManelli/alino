@@ -3,10 +3,7 @@
 import { randomUUID } from "crypto";
 import { cache } from "react";
 import { createClient } from "@/utils/supabase/server";
-import {
-  CosmeticItem,
-  UserCosmeticsOverview,
-} from "@/lib/schemas/database.types";
+import { CosmeticItem, UserCosmeticsOverview } from "@/lib/schemas/app.types";
 import { tierSatisfies } from "@/config/widgets.registry";
 
 const getAuth = cache(async () => {

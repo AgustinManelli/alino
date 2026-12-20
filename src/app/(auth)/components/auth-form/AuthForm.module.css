@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
 }
 
@@ -12,12 +12,19 @@
   align-items: center;
   flex-direction: column;
   text-align: center;
+  gap: 14px;
+}
+
+.authFormTextGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .authFormTitle {
   color: var(--text);
   font-size: 18px;
-  margin-bottom: 8px;
   font-weight: 600;
 }
 
@@ -32,12 +39,11 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 
 .authFormTopContent {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 12px;
 }

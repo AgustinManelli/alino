@@ -27,7 +27,7 @@ import { useUninstallWidget } from "@/hooks/dashboard/useUninstallWidget";
 import { useDashboardStore } from "@/store/useDashboardStore";
 import { useSyncStore } from "@/store/useSyncStore";
 import { customToast } from "@/lib/toasts";
-import { UserWidgetRow } from "@/lib/schemas/database.types";
+import { UserWidgetRow } from "@/lib/schemas/app.types";
 import { PredefinedWidget } from "@/lib/schemas/dashboard.types";
 import { Modal } from "@/components/ui/Modal";
 import { getUserEmbeddedWidgets } from "@/lib/api/user-widgets/actions";

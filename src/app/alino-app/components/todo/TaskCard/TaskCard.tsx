@@ -14,7 +14,7 @@ import { useUpdateTaskCompleted } from "@/hooks/todo/tasks/useUpdateTaskComplete
 import { useUpdateTaskName } from "@/hooks/todo/tasks/useUpdateTaskName";
 import { useModalStore } from "@/store/useModalStore";
 import { useDashboardStore } from "@/store/useDashboardStore";
-import type { TaskType } from "@/lib/schemas/database.types";
+import type { TaskType } from "@/lib/schemas/app.types";
 import Link from "next/link";
 
 import { ConfigMenu } from "@/components/ui/ConfigMenu";

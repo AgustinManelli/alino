@@ -1,21 +1,22 @@
 "use client";
 
-import { useState } from "react";
-
-import { loginWithOAuth } from "@/lib/api/auth/client-actions";
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 
 import { LoadingIcon } from "@/components/ui/icons/icons";
-
-import styles from "./OauthButton.module.css";
+import { loginWithOAuth } from "@/lib/auth/client-actions";
+import type { OAuthProvider } from "@/lib/auth/constants";
+import type { AuthMessages } from "@/lib/auth/i18n";
 import { customToast } from "@/lib/toasts";
+import styles from "./OauthButton.module.css";
 
-interface Props {
+interface OauthButtonProps {
   providerName: string;
-  providerType: "google" | "github";
+  providerType: OAuthProvider;
+  messages: AuthMessages;
+  nextPath?: string | null;
   children?: React.ReactNode;
-  style?: React.CSSProperties;
   text?: boolean;
-  loadColor?: string;
   disabled?: boolean;
   oauthPending: boolean;
   setOauthPending: (value: boolean) => void;
@@ -24,52 +25,65 @@ interface Props {
 export const OauthButton = ({
   providerName,
   providerType,
+  messages,
+  nextPath = null,
   children,
-  style,
   text = true,
-  loadColor = "#1c1c1c",
   disabled = false,
   oauthPending,
   setOauthPending,
-}: Props) => {
+}: OauthButtonProps) => {
   const [isLocalPending, setIsLocalPending] = useState<boolean>(false);
 
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsLocalPending(false);
+        setOauthPending(false);
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [setOauthPending]);
+
   const handleLogin = async () => {
+    if (oauthPending || disabled) return;
     setIsLocalPending(true);
     setOauthPending(true);
 
-    const origin = window.location.origin;
-    const { error } = await loginWithOAuth(providerType, origin);
+    const { errorCode } = await loginWithOAuth(
+      providerType,
+      window.location.origin,
+      nextPath,
+    );
 
-    if (error) {
+    if (errorCode) {
       setIsLocalPending(false);
       setOauthPending(false);
-      customToast.error(error);
+      const description =
+        messages.errors[errorCode] ?? messages.errors.UNKNOWN_ERROR;
+      customToast.error(messages.errors.title, description);
     }
   };
 
+  const label = messages.continueWith.replace("{{provider}}", providerName);
+
   return (
-    <button
-      className={styles.LoginOauth}
+    <motion.button
+      className={`${styles.loginOauth} ${styles[providerType]}`}
       type="button"
       onClick={handleLogin}
-      style={style}
       disabled={oauthPending || disabled}
+      whileTap={oauthPending || disabled ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.14 }}
     >
       {isLocalPending ? (
-        <LoadingIcon
-          style={{
-            width: "25px",
-            height: "auto",
-            stroke: `${loadColor}`,
-            strokeWidth: "3",
-            transform: "scale(0.7)",
-          }}
-        />
+        <LoadingIcon className={styles.loadingIcon} />
       ) : (
         children
       )}
-      {text && <p>Continuar con {providerName}</p>}
-    </button>
+      {text && <span className={styles.label}>{label}</span>}
+    </motion.button>
   );
 };

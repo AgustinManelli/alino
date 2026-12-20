@@ -3,10 +3,7 @@
 import { randomUUID } from "crypto";
 import { cache } from "react";
 import { createClient } from "@/utils/supabase/server";
-import {
-  AchievementsOverview,
-  ClaimRewardResult,
-} from "@/lib/schemas/database.types";
+import { AchievementsOverview, ClaimRewardResult } from "@/lib/schemas/app.types";
 
 const getAuth = cache(async () => {
   const supabase = createClient();

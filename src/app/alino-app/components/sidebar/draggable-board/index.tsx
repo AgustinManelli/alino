@@ -21,7 +21,7 @@ import { customHierarchicalCollisionDetection } from "./utils/collisionDetection
 import { PinnedLists } from "./parts/PinnedLists";
 import { RootItems } from "./parts/RootItems";
 import { DragOverlayView } from "./parts/DragOverlayView";
-import { ListsType, FolderType } from "@/lib/schemas/database.types";
+import { ListsType, FolderType } from "@/lib/schemas/app.types";
 
 export const DraggableBoard = () => {
   // Zustand selectors

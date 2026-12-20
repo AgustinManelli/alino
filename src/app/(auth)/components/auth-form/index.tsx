@@ -1,15 +1,19 @@
 "use client";
+
 import { useState } from "react";
+import { motion } from "motion/react";
 
-import { OauthButton } from "../oauth-button";
 import { GithubIcon, GoogleIcon } from "@/components/ui/icons/icons";
-
+import type { AuthMessages } from "@/lib/auth/i18n";
+import { OauthButton } from "../oauth-button";
 import styles from "./AuthForm.module.css";
 
-interface Props {
+interface AuthFormProps {
   title: React.ReactNode;
   description: React.ReactNode;
   topContent?: React.ReactNode;
+  messages: AuthMessages;
+  nextPath?: string | null;
   showOAuth?: boolean;
 }
 
@@ -17,18 +21,27 @@ export const AuthForm = ({
   title,
   description,
   topContent,
+  messages,
+  nextPath = null,
   showOAuth = false,
-}: Props) => {
+}: AuthFormProps) => {
   const [oauthPending, setOauthPending] = useState<boolean>(false);
 
   return (
-    <article className={styles.authFormContainer}>
+    <motion.article
+      className={styles.authFormContainer}
+      initial={{ opacity: 0, scale: 0.96, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+    >
       <header className={styles.authFormHeader}>
         {topContent && (
           <div className={styles.authFormTopContent}>{topContent}</div>
         )}
-        <h1 className={styles.authFormTitle}>{title}</h1>
-        <p className={styles.authFormDescription}>{description}</p>
+        <div className={styles.authFormTextGroup}>
+          <h1 className={styles.authFormTitle}>{title}</h1>
+          <p className={styles.authFormDescription}>{description}</p>
+        </div>
       </header>
 
       {showOAuth && (
@@ -36,39 +49,25 @@ export const AuthForm = ({
           <OauthButton
             providerName="Google"
             providerType="google"
-            style={
-              {
-                color: "#1c1c1c",
-                border: "1px solid rgb(245, 245, 245)",
-                "--outauthBackground": "rgb(255,255,255)",
-                "--outauthHover": "rgb(225,225,225)",
-              } as React.CSSProperties
-            }
-            loadColor="#1c1c1c"
+            messages={messages}
+            nextPath={nextPath}
             oauthPending={oauthPending}
             setOauthPending={setOauthPending}
           >
-            <GoogleIcon style={{ width: "25px" }} />
+            <GoogleIcon style={{ width: "22px" }} />
           </OauthButton>
           <OauthButton
             providerName="GitHub"
             providerType="github"
-            style={
-              {
-                color: "#fff",
-                border: "1px solid #1c1c1c",
-                "--outauthBackground": "#1c1c1c",
-                "--outauthHover": "#2b2b2b",
-              } as React.CSSProperties
-            }
-            loadColor="#ffffff"
+            messages={messages}
+            nextPath={nextPath}
             oauthPending={oauthPending}
             setOauthPending={setOauthPending}
           >
-            <GithubIcon style={{ width: "25px" }} />
+            <GithubIcon style={{ width: "22px" }} />
           </OauthButton>
         </nav>
       )}
-    </article>
+    </motion.article>
   );
 };

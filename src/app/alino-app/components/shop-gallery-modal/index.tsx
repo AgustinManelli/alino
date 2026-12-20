@@ -27,7 +27,7 @@ import { useShopStore } from "@/store/useShopStore";
 import { useUserDataStore } from "@/store/useUserDataStore";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { CoinPack } from "@/lib/api/shop/actions";
-import { AICreditPack, CosmeticItem } from "@/lib/schemas/database.types";
+import { AICreditPack, CosmeticItem } from "@/lib/schemas/app.types";
 import {
   getCoinPackTranslation,
   getAICreditPackTranslation,

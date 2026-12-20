@@ -14,7 +14,7 @@ import {
   getActiveShopBannerAction,
 } from "@/lib/api/shop/actions";
 import { getShopCosmeticsCatalogAction } from "@/lib/api/cosmetics/actions";
-import { AICreditPack, CosmeticItem } from "@/lib/schemas/database.types";
+import { AICreditPack, CosmeticItem } from "@/lib/schemas/app.types";
 import { useStreakStore } from "@/store/useStreakStore";
 import { globalUserStore } from "@/store/useUserDataStore";
 

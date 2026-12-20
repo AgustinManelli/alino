@@ -14,7 +14,7 @@ import {
   AI_DEFAULT_CREDIT_COSTS,
 } from "../creditCosts";
 import { TokenUsage } from "../gateway/types";
-import { FolderType, ListsType, TaskType } from "@/lib/schemas/database.types";
+import { FolderType, ListsType, TaskType } from "@/lib/schemas/app.types";
 
 const HIERARCHICAL_SYSTEM_PROMPT = `Eres un arquitecto de productividad y planificación de proyectos de élite.
 Tu objetivo es analizar la solicitud del usuario y diseñar una estructura de trabajo jerárquica impecable (Carpetas, Listas y Tareas ordenadas).
@@ -459,6 +459,7 @@ export class TaskPlanningService {
       task_content: t.task_content,
       target_date: t.target_date,
       completed: t.completed,
+      completed_at: null,
       rank: t.rank,
       index: Number(t.index),
       created_at: now,

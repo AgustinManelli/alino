@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { ListsType, FolderType, TaskType } from "@/lib/schemas/database.types";
+import type { ListsType, FolderType, TaskType } from "@/lib/schemas/app.types";
 import type {
   PredefinedWidget,
   WidgetInstance,
@@ -86,3 +86,28 @@ export const offlineDb =
   typeof window !== "undefined"
     ? new AlinoOfflineDB()
     : (null as unknown as AlinoOfflineDB);
+
+export async function clearOfflineDatabase(): Promise<void> {
+  if (!offlineDb) return;
+  try {
+    await offlineDb.transaction(
+      "rw",
+      offlineDb.lists,
+      offlineDb.folders,
+      offlineDb.tasks,
+      offlineDb.syncQueue,
+      offlineDb.dashboard,
+      async () => {
+        await Promise.all([
+          offlineDb.lists.clear(),
+          offlineDb.folders.clear(),
+          offlineDb.tasks.clear(),
+          offlineDb.syncQueue.clear(),
+          offlineDb.dashboard.clear(),
+        ]);
+      },
+    );
+  } catch (error) {
+    console.error("[offlineDb] Failed to clear database on logout:", error);
+  }
+}

@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { getUsersMembersList } from "@/lib/api/list/actions";
 import { handleError } from "@/store/todoUtils";
-import { UserWithMembershipRole } from "@/lib/schemas/database.types";
+import { UserWithMembershipRole } from "@/lib/schemas/app.types";
 
 export function useGetUsersMembersList() {
   const [isPending, setIsPending] = useState(false);

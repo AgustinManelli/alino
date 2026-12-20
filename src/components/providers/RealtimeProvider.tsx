@@ -5,7 +5,7 @@ import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useNotificationsStore } from "@/store/useNotificationsStore";
 import { useTodoRealtime } from "@/hooks/todo/useTodoRealtime";
 import { createClient } from "@/utils/supabase/client";
-import { ListsRow, MembershipRow } from "@/lib/schemas/database.types";
+import { ListsRow, MembershipRow } from "@/lib/schemas/app.types";
 import type { Notification as AppNotification } from "@/lib/schemas/notification.types";
 import { getNotificationDisplay } from "@/lib/schemas/notification.types";
 import { getMyNotifications } from "@/lib/api/notification/actions";

@@ -3,11 +3,7 @@
 import { create } from "zustand";
 
 import type { TaskSortOption } from "@/lib/schemas/todo.types";
-import {
-  FolderType,
-  ListsType,
-  TaskType,
-} from "@/lib/schemas/database.types";
+import { FolderType, ListsType, TaskType } from "@/lib/schemas/app.types";
 
 type TodoStore = {
   lists: ListsType[];

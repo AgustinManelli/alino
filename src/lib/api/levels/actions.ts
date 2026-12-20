@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
-import { LevelItem } from "@/lib/schemas/database.types";
+import { LevelItem } from "@/lib/schemas/app.types";
 
 export async function getLevelsRoadmapAction(): Promise<{
   data?: LevelItem[];

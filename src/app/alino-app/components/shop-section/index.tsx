@@ -9,7 +9,7 @@ import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
 import { UserAvatar } from "@/components/ui/UserAvatar/UserAvatar";
 import dynamic from "next/dynamic";
 import { buyCosmeticAction } from "@/lib/api/cosmetics/actions";
-import { CosmeticItem } from "@/lib/schemas/database.types";
+import { CosmeticItem } from "@/lib/schemas/app.types";
 import {
   getCosmeticTranslation,
   getCoinPackTranslation,

@@ -17,7 +17,7 @@ import {
   UserReferralStats,
 } from "@/lib/api/user/actions";
 import { customToast } from "@/lib/toasts";
-import { UserType } from "@/lib/schemas/database.types";
+import { UserType } from "@/lib/schemas/app.types";
 import { useUserDataStore, globalUserStore } from "@/store/useUserDataStore";
 import styles from "../ConfigUser.module.css";
 
@@ -110,10 +110,19 @@ export function ReferralsTab({
     setIsRedeeming(true);
     const res = await applyReferralCodeAction(clean);
     setIsRedeeming(false);
-    if (res.error) {
-      customToast.error(res.error);
+    if (res.error || res.errorCode) {
+      const code = res.errorCode || res.error || "UNKNOWN_ERROR";
+      customToast.error(
+        t(`config:account.referrals.redeem.errors.${code}`, {
+          defaultValue: t("config:account.referrals.redeem.errors.UNKNOWN_ERROR"),
+        }),
+      );
     } else {
-      customToast.success(res.data?.message || t("config:account.referrals.redeem.success"));
+      customToast.success(
+        t("config:account.referrals.redeem.success", {
+          days: res.data?.reward_days ?? 7,
+        }),
+      );
       setCodeToRedeem("");
       updateUser({ tier: "pro" });
       fetchAIUsage();

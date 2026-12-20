@@ -37,7 +37,7 @@ import { ColorPicker } from "@/components/ui/ColorPicker/ListColorPicker";
 import { hexColorSchema, shortcodeEmojiSchema } from "@/lib/schemas/list/validation";
 import { customToast } from "@/lib/toasts";
 
-import { FolderType, ListsType } from "@/lib/schemas/database.types";
+import { FolderType, ListsType } from "@/lib/schemas/app.types";
 import { variants } from "../draggable-board/animations/variants";
 import { useModalStore } from "@/store/useModalStore";
 

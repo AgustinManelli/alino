@@ -2,7 +2,7 @@
 import { memo } from "react";
 import { motion } from "motion/react";
 import type { Variants } from "motion/react";
-import type { TaskType } from "@/lib/schemas/database.types";
+import type { TaskType } from "@/lib/schemas/app.types";
 import { DragDropVerticalIcon } from "@/components/ui/icons/icons";
 import { isHtmlContent } from "@/components/ui/RichTextEditor/richTextUtils";
 import { linkifyWithIcon } from "@/utils/linkify";

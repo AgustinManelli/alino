@@ -5,7 +5,7 @@ import { useMemo, useState, useRef, memo, useEffect } from "react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { ListInfoEdit } from "@/components/ui/list-info-edit";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import styles from "./manager.module.css";
 
 export const ManagerHeader = memo(function ManagerHeader({

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { motion } from "motion/react";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { ClientOnlyPortal } from "../ClientOnlyPortal";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useUpdateIndexList } from "@/hooks/todo/lists/useUpdateIndexList";
 import { calculateNewRank } from "@/lib/lexorank";

@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "title": "Set up your account"
+  },
+  "welcomeTitle": "Welcome to Alino",
+  "customizeTitle": "Customize your experience",
+  "preparingWorkspace": "Preparing your workspace...",
+  "subtitle": "Before you start, choose how others will recognize you in Alino.",
+  "languageLabel": "Change language",
+  "signOutLabel": "Sign out",
+  "signOutErrorTitle": "Could not sign out",
+  "signOutErrorMessage": "An error occurred while signing out. Please try again.",
+  "username": {
+    "placeholder": "Choose a username",
+    "continue": "Continue",
+    "invalid": "Username must be 3-30 characters (a-z, 0-9, and _)."
+  },
+  "preferences": {
+    "backAria": "Go back to previous step",
+    "backTitle": "Back",
+    "stepBadge": "Question {{current}} of 3",
+    "companionTitle": "Your Alinito companion",
+    "avatarTitle": "Your profile picture",
+    "skip": "Skip for now",
+    "next": "Next",
+    "saving": "Saving...",
+    "submit": "Start using Alino",
+    "goals": {
+      "title": "What is your main goal?",
+      "description": "Choose the main purpose you will use Alino for.",
+      "workTitle": "Work & projects",
+      "workDesc": "Professional management, tasks, and deliverables",
+      "studyTitle": "Study & university",
+      "studyDesc": "Classes, exams, and learning",
+      "personalTitle": "Personal organization",
+      "personalDesc": "Habits, daily routines, and goals",
+      "teamTitle": "Team collaboration",
+      "teamDesc": "Shared projects and sync"
+    },
+    "roles": {
+      "title": "What is your main role or profile?",
+      "description": "We will tailor your dashboard and suggestions to your workflow.",
+      "dev": "Development & technology",
+      "design": "Design & creativity",
+      "business": "Business & management",
+      "student": "Study & university",
+      "other": "Other profile"
+    },
+    "referrals": {
+      "title": "How did you discover Alino?",
+      "description": "It helps us understand where to connect better with our community.",
+      "friend": "A friend recommended it",
+      "social": "Social media",
+      "google": "Web search / Google",
+      "other": "Other channel",
+      "codePlaceholder": "Your friend's code (e.g. ALN7K9X)",
+      "codeHelper": "Enter your friend's unique invite code to receive free Pro Plan days.",
+      "otherPlaceholder": "Where did you hear about us? (e.g. YouTube, TikTok, Podcast...)"
+    }
+  },
+  "errors": {
+    "title": "Could not complete setup",
+    "UNAUTHORIZED": "Your session expired. Please sign in again.",
+    "USER_NOT_FOUND": "We could not find your user profile.",
+    "ONBOARDING_ALREADY_COMPLETED": "Your account is already set up.",
+    "INVALID_USERNAME": "Username must be 3-30 characters (a-z, 0-9, and _).",
+    "USERNAME_RESERVED": "This username is reserved.",
+    "USERNAME_TAKEN": "That username is already taken.",
+    "INVALID_INPUT": "Please review your inputs and try again.",
+    "REFERRAL_APPLY_FAILED": "Could not apply the referral code, but your account is ready.",
+    "UNKNOWN_ERROR": "An unexpected error occurred. Please try again."
+  }
+}

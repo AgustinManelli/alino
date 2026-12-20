@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import { isListDeleted } from "@/lib/offline/sidebarSync";
 
 export function useVerifyAndFetchList() {

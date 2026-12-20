@@ -8,7 +8,7 @@ import { useAchievementsStore } from "@/store/useAchievementsStore";
 import { getLists } from "@/lib/api/list/actions";
 import { getPaginatedTasks, getSummary } from "@/lib/api/task/actions";
 import { PAGE_SIZE } from "@/store/todoUtils";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 
 export async function syncFrontendAfterAIOperation(
   executedTools?: { toolName: string; params?: Record<string, unknown> }[]

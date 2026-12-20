@@ -5,14 +5,7 @@ const cache = (React as any).cache || (<T extends (...args: any[]) => any>(fn: T
 import { createClient as createClientServer } from "@/utils/supabase/server";
 import { SupabaseClient, User } from "@supabase/supabase-js";
 import { z } from "zod";
-import {
-  FolderType,
-  ListsType,
-  MembershipCountPayload,
-  TaskCountPayload,
-  UserWithMembershipRole,
-  TaskType,
-} from "@/lib/schemas/database.types";
+import { FolderType, ListsType, MembershipCountPayload, TaskCountPayload, UserWithMembershipRole, TaskType } from "@/lib/schemas/app.types";
 import {
   insertListSchema,
   insertFolderSchema,

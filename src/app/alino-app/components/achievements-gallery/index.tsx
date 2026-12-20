@@ -7,7 +7,7 @@ import { LevelBadge, getLevelInfo } from "@/config/levelBadges";
 import { AchievementIllustration } from "@/config/achievementIcons";
 import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
 import { showAchievementToast } from "@/components/ui/toaster/achievement-toaster";
-import { AchievementItem } from "@/lib/schemas/database.types";
+import { AchievementItem } from "@/lib/schemas/app.types";
 import {
   IAStars,
   Check,

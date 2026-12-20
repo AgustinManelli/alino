@@ -9,7 +9,7 @@ import { UserIcon } from "@/components/ui/icons/icons";
 import { getBlobatarSeed } from "@/lib/utils/avatar";
 import { useUserDataStore } from "@/store/useUserDataStore";
 import { CosmeticRenderer } from "@/components/ui/CosmeticRenderer";
-import type { CosmeticItem } from "@/lib/schemas/database.types";
+import type { CosmeticItem } from "@/lib/schemas/app.types";
 import styles from "./UserAvatar.module.css";
 
 export interface UserAvatarProps {

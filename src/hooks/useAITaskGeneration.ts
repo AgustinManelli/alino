@@ -2,7 +2,7 @@
 import { useState, useCallback } from "react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { globalUserStore } from "@/store/useUserDataStore";
-import { FolderType, ListsType, TaskType } from "@/lib/schemas/database.types";
+import { FolderType, ListsType, TaskType } from "@/lib/schemas/app.types";
 import { AIGeneratedTask } from "@/lib/ai/aiProvider";
 
 export interface GenerateAndCreateListParams {

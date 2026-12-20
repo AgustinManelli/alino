@@ -6,7 +6,7 @@ import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { globalUserStore } from "@/store/useUserDataStore";
 import { calculateNewRank } from "@/lib/lexorank";
 import { insertTask } from "@/lib/api/task/actions";
-import { UserProfile, TaskType } from "@/lib/schemas/database.types";
+import { UserProfile, TaskType } from "@/lib/schemas/app.types";
 import { readTaskCount, makeTaskCountPayload, handleError } from "@/store/todoUtils";
 
 export function useAddTask() {
@@ -48,6 +48,7 @@ export function useAddTask() {
       list_id,
       target_date,
       completed: note ? null : false,
+      completed_at: null,
       index: 0,
       rank,
       created_at: new Date().toISOString(),

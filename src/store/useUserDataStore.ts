@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react";
 import { createStore, StoreApi, useStore } from "zustand";
 
-import { UserType, CosmeticItem } from "@/lib/schemas/database.types";
+import { UserType, CosmeticItem } from "@/lib/schemas/app.types";
 import { ProfileStats, FeatureUsage } from "@/lib/schemas/user.types";
 import { UserReferralStats } from "@/lib/api/user/actions";
 

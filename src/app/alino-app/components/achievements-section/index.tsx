@@ -11,7 +11,7 @@ import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
 import { UserAvatar } from "@/components/ui/UserAvatar/UserAvatar";
 import { getNextLevelReward } from "@/config/levelRewards";
 import { showAchievementToast } from "@/components/ui/toaster/achievement-toaster";
-import { AchievementItem } from "@/lib/schemas/database.types";
+import { AchievementItem } from "@/lib/schemas/app.types";
 import { getCosmeticTranslation } from "@/lib/i18n/helpers";
 import styles from "./AchievementsSection.module.css";
 

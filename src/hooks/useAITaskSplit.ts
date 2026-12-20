@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import type { AIGeneratedTask } from "@/lib/ai/aiProvider";
-import type { TaskType } from "@/lib/schemas/database.types";
+import type { TaskType } from "@/lib/schemas/app.types";
 
 export interface SplitPreviewResult {
   tasks: AIGeneratedTask[];

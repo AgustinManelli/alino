@@ -18,7 +18,7 @@ import { ManagerConfig } from "./ManagerConfig";
 import { ManagerInput } from "./ManagerInput";
 import { ManagerTaskList } from "./ManagerTaskList";
 
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 
 import styles from "./manager.module.css";
 

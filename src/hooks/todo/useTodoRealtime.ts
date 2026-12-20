@@ -4,12 +4,7 @@ import { useCallback } from "react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { globalUserStore } from "@/store/useUserDataStore";
 import { getSingleLists } from "@/lib/api/list/actions";
-import {
-  ListsRow,
-  ListsType,
-  MembershipRow,
-  TaskType,
-} from "@/lib/schemas/database.types";
+import { ListsRow, ListsType, MembershipRow, TaskType } from "@/lib/schemas/app.types";
 import {
   readTaskCount,
   readFolderMembershipCount,

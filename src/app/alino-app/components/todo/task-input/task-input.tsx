@@ -6,7 +6,7 @@ import { useAddTask } from "@/hooks/todo/tasks/useAddTask";
 import { useAddTasks } from "@/hooks/todo/tasks/useAddTasks";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 
 import { useTaskEditorSetup } from "./parts/useTaskEditorSetup";
 import { useSmartDateManager } from "./parts/useSmartDateManager";

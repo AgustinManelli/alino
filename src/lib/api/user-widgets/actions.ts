@@ -1,7 +1,8 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
-import { UserWidgetRow, Json } from "@/lib/schemas/database.types";
+import { Json } from "@/lib/schemas/database.types";
+import { UserWidgetRow } from "@/lib/schemas/app.types";
 
 const getAuth = async () => {
   const supabase = createClient();

@@ -1,8 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  DEFAULT_AUTH_REDIRECT,
+  REFERRAL_COOKIE_MAX_AGE,
+  REFERRAL_COOKIE_NAME,
+  SIGN_IN_PATH,
+  normalizeReferralCode,
+  sanitizeRedirectPath,
+} from "@/lib/auth/constants";
 
 const PUBLIC_PATHS = [
-  "/sign-in",
+  SIGN_IN_PATH,
   "/api/auth/callback",
   "/api/push/trigger",
   "/api/webhooks",
@@ -11,7 +19,7 @@ const PUBLIC_PATHS = [
 ];
 
 export async function updateSession(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const isPublicPath = PUBLIC_PATHS.some((p) => pathname.startsWith(p));
   const isApiPath = pathname.startsWith("/api");
 
@@ -23,17 +31,16 @@ export async function updateSession(request: NextRequest) {
     request: { headers: request.headers },
   });
 
-  const refParam = request.nextUrl.searchParams.get("ref");
-  if (refParam) {
-    supabaseResponse.cookies.set(
-      "alino_referral_code",
-      refParam.trim().toUpperCase().replace(/^@/, ""),
-      {
-        maxAge: 60 * 60 * 24 * 30,
-        path: "/",
-        sameSite: "lax",
-      },
-    );
+  const normalizedRef = normalizeReferralCode(
+    request.nextUrl.searchParams.get("ref"),
+  );
+  if (normalizedRef) {
+    supabaseResponse.cookies.set(REFERRAL_COOKIE_NAME, normalizedRef, {
+      maxAge: REFERRAL_COOKIE_MAX_AGE,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
   }
 
   const supabase = createServerClient(
@@ -45,14 +52,16 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, options),
           );
         },
       },
-    }
+    },
   );
 
   const {
@@ -69,20 +78,28 @@ export async function updateSession(request: NextRequest) {
 
   if (pathname === "/") {
     const url = request.nextUrl.clone();
-    url.pathname = user ? "/alino-app" : "/sign-in";
+    url.pathname = user ? DEFAULT_AUTH_REDIRECT : SIGN_IN_PATH;
     return redirectWithCookies(url);
   }
 
   if (!user && !isPublicPath) {
     const url = request.nextUrl.clone();
-    url.pathname = "/sign-in";
+    url.pathname = SIGN_IN_PATH;
+    url.search = "";
+    const intendedPath = sanitizeRedirectPath(`${pathname}${search}`, "");
+    if (intendedPath && intendedPath !== DEFAULT_AUTH_REDIRECT) {
+      url.searchParams.set("next", intendedPath);
+    }
     return redirectWithCookies(url);
   }
 
-  if (user && pathname.startsWith("/sign-in")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/alino-app";
-    return redirectWithCookies(url);
+  if (user && pathname.startsWith(SIGN_IN_PATH)) {
+    const nextPath = sanitizeRedirectPath(
+      request.nextUrl.searchParams.get("next"),
+      DEFAULT_AUTH_REDIRECT,
+    );
+    const targetUrl = new URL(nextPath, request.url);
+    return redirectWithCookies(targetUrl);
   }
 
   return supabaseResponse;

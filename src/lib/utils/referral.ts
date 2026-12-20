@@ -1,12 +1,12 @@
-const REFERRAL_STORAGE_KEY = "alino_referral_code";
+import { normalizeReferralCode, REFERRAL_COOKIE_NAME } from "@/lib/auth/constants";
 
 export const saveReferralCode = (code: string): void => {
   if (typeof window === "undefined" || !code) return;
-  const cleanCode = code.trim().toUpperCase().replace(/^@/, "");
+  const cleanCode = normalizeReferralCode(code);
   if (!cleanCode) return;
   try {
-    window.sessionStorage.setItem(REFERRAL_STORAGE_KEY, cleanCode);
-    window.localStorage.setItem(REFERRAL_STORAGE_KEY, cleanCode);
+    window.sessionStorage.setItem(REFERRAL_COOKIE_NAME, cleanCode);
+    window.localStorage.setItem(REFERRAL_COOKIE_NAME, cleanCode);
   } catch {
     return;
   }
@@ -15,16 +15,22 @@ export const saveReferralCode = (code: string): void => {
 export const getStoredReferralCode = (): string | null => {
   if (typeof window === "undefined") return null;
   try {
-    const sessionVal = window.sessionStorage.getItem(REFERRAL_STORAGE_KEY);
+    const sessionVal = normalizeReferralCode(
+      window.sessionStorage.getItem(REFERRAL_COOKIE_NAME),
+    );
     if (sessionVal) return sessionVal;
 
-    const localVal = window.localStorage.getItem(REFERRAL_STORAGE_KEY);
+    const localVal = normalizeReferralCode(
+      window.localStorage.getItem(REFERRAL_COOKIE_NAME),
+    );
     if (localVal) return localVal;
 
     const match = document.cookie.match(
-      new RegExp("(^|;\\s*)alino_referral_code=([^;]*)"),
+      new RegExp(`(^|;\\s*)${REFERRAL_COOKIE_NAME}=([^;]*)`),
     );
-    if (match && match[2]) return decodeURIComponent(match[2]);
+    if (match && match[2]) {
+      return normalizeReferralCode(decodeURIComponent(match[2]));
+    }
 
     return null;
   } catch {
@@ -35,9 +41,9 @@ export const getStoredReferralCode = (): string | null => {
 export const clearStoredReferralCode = (): void => {
   if (typeof window === "undefined") return;
   try {
-    window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
-    window.localStorage.removeItem(REFERRAL_STORAGE_KEY);
-    document.cookie = "alino_referral_code=; Max-Age=0; path=/;";
+    window.sessionStorage.removeItem(REFERRAL_COOKIE_NAME);
+    window.localStorage.removeItem(REFERRAL_COOKIE_NAME);
+    document.cookie = `${REFERRAL_COOKIE_NAME}=; Max-Age=0; path=/;`;
   } catch {
     return;
   }

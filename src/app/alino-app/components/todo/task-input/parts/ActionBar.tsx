@@ -9,7 +9,7 @@ import { AIEnhanceButton } from "@/components/ui/AIEnhanceButton/AIEnhanceButton
 
 import { SendIcon } from "@/components/ui/icons/icons";
 
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import styles from "../task-input.module.css";
 
 interface ActionBarProps {

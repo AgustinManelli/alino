@@ -7,7 +7,7 @@ import type { Variants } from "motion/react";
 import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { EmojiMartComponent } from "@/components/ui/EmojiMart/emoji-mart-component";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import {
   Colaborate,
   MoreVertical,

@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useSyncStore } from "@/store/useSyncStore";
 import { PAGE_SIZE, handleError } from "@/store/todoUtils";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 
 export function useFetchTasksPage() {
   const [isPending, setIsPending] = useState(false);

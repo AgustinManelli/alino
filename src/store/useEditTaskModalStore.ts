@@ -1,7 +1,7 @@
 "use client"
 
 import { create } from "zustand";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 
 interface EditTaskModalState {
   isOpen: boolean;

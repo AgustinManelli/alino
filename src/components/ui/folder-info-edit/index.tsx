@@ -3,7 +3,7 @@
 import { useCallback, useRef, memo, CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { FolderType } from "@/lib/schemas/database.types";
+import { FolderType } from "@/lib/schemas/app.types";
 import { FolderColorPicker } from "../ColorPicker/FolderColorPicker";
 
 import { hexColorSchema } from "@/lib/schemas/list/validation";

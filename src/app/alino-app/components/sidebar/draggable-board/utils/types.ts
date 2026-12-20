@@ -1,6 +1,6 @@
 "use client";
 
-import type { ListsType, FolderType } from "@/lib/schemas/database.types";
+import type { ListsType, FolderType } from "@/lib/schemas/app.types";
 
 export type CombinedKind = "list" | "folder";
 

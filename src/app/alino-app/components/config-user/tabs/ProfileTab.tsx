@@ -7,7 +7,7 @@ import { WindowModal } from "@/components/ui/WindowModal";
 import { UserAvatar } from "@/components/ui/UserAvatar/UserAvatar";
 import { Edit, Crown, Cross } from "@/components/ui/icons/icons";
 import { customToast } from "@/lib/toasts";
-import { UserType, CosmeticItem } from "@/lib/schemas/database.types";
+import { UserType, CosmeticItem } from "@/lib/schemas/app.types";
 import { ProfileStats } from "@/lib/schemas/user.types";
 import { LevelBadge, getLevelInfo } from "@/config/levelBadges";
 import {
@@ -18,7 +18,7 @@ import { globalUserStore, useUserDataStore } from "@/store/useUserDataStore";
 import {
   AvatarSelector,
   AvatarSourceType,
-} from "@/app/alino-app/components/initial-user-configuration/avatar-selector";
+} from "@/components/features/avatar-selector/avatar-selector";
 import { createClient } from "@/utils/supabase/client";
 import { Tabs } from "@/components/ui/Tabs/Tabs";
 import { Skeleton } from "@/components/ui/skeleton";

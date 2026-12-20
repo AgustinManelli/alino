@@ -1,9 +1,5 @@
 import i18n from "./index";
-import {
-  CosmeticItem,
-  AICreditPack,
-  LocalizedText,
-} from "@/lib/schemas/database.types";
+import { CosmeticItem, AICreditPack, LocalizedText } from "@/lib/schemas/app.types";
 import { CoinPack, StreakPackage } from "@/lib/api/shop/actions";
 
 export interface TranslatedCosmetic {

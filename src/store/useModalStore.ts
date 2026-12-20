@@ -1,7 +1,7 @@
 "use client"
 
 import { create } from "zustand";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 
 export interface ConfirmationModalProps {
   text: string;

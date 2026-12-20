@@ -10,7 +10,7 @@ import { useLeaveList } from "@/hooks/todo/lists/useLeaveList";
 import { useDuplicateList } from "@/hooks/todo/lists/useDuplicateList";
 import { useClearCompletedTasks } from "@/hooks/todo/tasks/useClearCompletedTasks";
 import { useModalStore } from "@/store/useModalStore";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import { ConfigMenu, ConfigOption } from "@/components/ui/ConfigMenu";
 import { Dropdown } from "@/components/ui/Dropdown";
 

@@ -7,7 +7,7 @@ import { globalUserStore } from "@/store/useUserDataStore";
 import { calculateNewIndex, handleError, readFolderMembershipCount, makeMembershipCountPayload } from "@/store/todoUtils";
 import { calcRankForInsertion, compareRanks } from "@/lib/lexorank";
 import { duplicateList } from "@/lib/api/list/actions";
-import { ListsType, FolderType } from "@/lib/schemas/database.types";
+import { ListsType, FolderType } from "@/lib/schemas/app.types";
 import { customToast } from "@/lib/toasts";
 
 function calculateRankForDuplicate(

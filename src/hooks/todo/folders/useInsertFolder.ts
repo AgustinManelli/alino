@@ -7,7 +7,7 @@ import { globalUserStore } from "@/store/useUserDataStore";
 import { calculateNewIndex, handleError } from "@/store/todoUtils";
 import { calculateNewRank } from "@/lib/lexorank";
 import { insertFolder } from "@/lib/api/list/actions";
-import { FolderType } from "@/lib/schemas/database.types";
+import { FolderType } from "@/lib/schemas/app.types";
 
 import {
   saveSingleFolderToIndexedDB,

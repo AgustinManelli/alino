@@ -32,7 +32,7 @@ import { SidebarTooltip } from "@/components/ui/sidebar-tooltip";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 
 import {
   DeleteIcon,

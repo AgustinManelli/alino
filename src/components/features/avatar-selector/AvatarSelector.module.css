@@ -215,7 +215,7 @@
   width: 100%;
   aspect-ratio: 1;
   background-color: #000;
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -272,7 +272,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 5px;
 }
 
 .btnAction {

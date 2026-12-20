@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, type CSSProperties } from "react";
-import type {
-  CosmeticAsset,
-  CosmeticAssetManifest,
-  CosmeticItem,
-} from "@/lib/schemas/database.types";
+import type { CosmeticAsset, CosmeticAssetManifest, CosmeticItem } from "@/lib/schemas/app.types";
 import {
   getCosmeticAssetSource,
   getCosmeticAssetSources,

@@ -3,7 +3,9 @@
 import React, { useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 
-import { signOutLocal } from "@/lib/auth/actions";
+import { useTranslation } from "react-i18next";
+import { performLogout } from "@/lib/auth/client-actions";
+import { customToast } from "@/lib/toasts";
 import { useNavigationLoader } from "@/hooks/useNavigationLoader";
 
 import dynamic from "next/dynamic";
@@ -35,6 +37,7 @@ export const ConfigSection = () => {
   const setConfigUserActive = useUserDataStore(
     (state) => state.setConfigUserActive,
   );
+  const { t } = useTranslation(["auth"]);
   const { setLoading } = useNavigationLoader();
 
   const user = useUserDataStore((state) => state.user);
@@ -46,9 +49,17 @@ export const ConfigSection = () => {
   const username = user?.username;
   const tier = (user as { tier?: string } | null)?.tier || "free";
 
-  const logout = () => {
-    signOutLocal();
+  const logout = async () => {
+    setIsOpen(false);
     setLoading(true);
+    const { errorCode } = await performLogout({ scope: "local" });
+    if (errorCode) {
+      setLoading(false);
+      customToast.error(
+        t("auth:errors.title"),
+        t(`auth:errors.${errorCode}`, { defaultValue: t("auth:errors.UNKNOWN_ERROR") }),
+      );
+    }
   };
 
   const handleClose = () => {

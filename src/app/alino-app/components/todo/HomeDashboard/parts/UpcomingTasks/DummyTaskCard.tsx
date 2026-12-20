@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { TimeLimitBox } from "@/components/ui/time-limit-box";
 import { ArrowLeft, Note } from "@/components/ui/icons/icons";

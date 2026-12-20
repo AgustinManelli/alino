@@ -24,7 +24,7 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { calcNewRank, LexorankItem } from "@/lib/lexorank";
-import { ListsType, TaskType } from "@/lib/schemas/database.types";
+import { ListsType, TaskType } from "@/lib/schemas/app.types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingIcon, TaskRemoveIcon } from "@/components/ui/icons/icons";
 import { TaskCardStatic } from "../TaskCard/TaskCard";

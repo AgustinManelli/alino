@@ -253,8 +253,17 @@
         "placeholder": "Código único de tu amigo (ej. ALN7K9X)",
         "button": "Canjear código",
         "loading": "...",
-        "success": "¡Código aplicado con éxito!",
-        "alreadyReferred": "Ya has canjeado tu beneficio de referido"
+        "success": "¡Código aplicado con éxito! Recibiste {{days}} días de Plan Pro gratis.",
+        "alreadyReferred": "Ya has canjeado tu beneficio de referido",
+        "errors": {
+          "UNAUTHORIZED": "Tu sesión expiró. Inicia sesión nuevamente.",
+          "REFERRAL_CODE_EMPTY": "El código no puede estar vacío.",
+          "REFERRAL_NOT_FOUND": "No se encontró ningún usuario con ese código de referido.",
+          "SELF_REFERRAL_NOT_ALLOWED": "No puedes utilizar tu propio código de referido.",
+          "REFERRAL_ALREADY_USED": "Ya has canjeado un código de referido anteriormente.",
+          "RECIPROCAL_REFERRAL_NOT_ALLOWED": "No puedes canjear el código de un usuario al que tú ya invitaste.",
+          "UNKNOWN_ERROR": "No se pudo aplicar el código de referido."
+        }
       }
     },
     "security": {

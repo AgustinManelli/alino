@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Editor, EditorContent } from "@tiptap/react";
 
-import type { TaskType } from "@/lib/schemas/database.types";
+import type { TaskType } from "@/lib/schemas/app.types";
 import { useInlineEditor } from "./useInlineEditor";
 import { InlineActionBar } from "./InlineActionBar";
 import { InlineItemTypeDropdown } from "./InlineItemTypeDropdown";

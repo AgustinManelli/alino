@@ -1,6 +1,6 @@
 "use client"
 
-import { FolderType, ListsType, TaskCountPayload, MembershipCountPayload, TaskType } from "@/lib/schemas/database.types";
+import { FolderType, ListsType, TaskCountPayload, MembershipCountPayload, TaskType } from "@/lib/schemas/app.types";
 import { customToast } from "@/lib/toasts";
 
 export const POS_INDEX = 16384;

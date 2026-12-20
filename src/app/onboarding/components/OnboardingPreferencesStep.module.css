@@ -26,7 +26,7 @@
   color: var(--text);
   cursor: pointer;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -37,6 +37,11 @@
   background-color: var(--background-over-container-hover);
 }
 
+.backButton:focus-visible {
+  outline: 2px solid var(--alino-secondary-color);
+  outline-offset: 2px;
+}
+
 .stepBadge {
   font-size: 11px;
   font-weight: 600;
@@ -44,8 +49,8 @@
   letter-spacing: 0.5px;
   color: var(--alino-secondary-color);
   background-color: var(--background-over-container);
-  padding: 4px 10px;
-  border-radius: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
 }
 
 .companionWrapper {
@@ -78,8 +83,8 @@
 
 .progressSegment {
   flex: 1;
-  height: 3px;
-  border-radius: 4px;
+  height: 4px;
+  border-radius: 5px;
   background-color: var(--border-container-color);
   transition: background-color 0.25s ease;
 }
@@ -338,9 +343,18 @@
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
   transition: color 0.2s ease;
+}
+
+.btnSkip:focus-visible,
+.optionCard:focus-visible,
+.listOptionItem:focus-visible,
+.btnNext:focus-visible,
+.btnSubmit:focus-visible {
+  outline: 2px solid var(--alino-secondary-color);
+  outline-offset: 2px;
 }
 
 .btnSkip:hover {
@@ -399,4 +413,32 @@
 .btnSubmit:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media only screen and (max-width: 520px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .questionBlock {
+    min-height: auto;
+  }
+
+  .actionsBar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .actionsRight {
+    width: 100%;
+  }
+
+  .btnNext,
+  .btnSubmit,
+  .btnSkip {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
 }

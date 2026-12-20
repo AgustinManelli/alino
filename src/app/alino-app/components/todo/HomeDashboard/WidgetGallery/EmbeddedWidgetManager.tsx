@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { useDashboardStore } from "@/store/useDashboardStore";
-import { UserWidgetRow } from "@/lib/schemas/database.types";
+import { UserWidgetRow } from "@/lib/schemas/app.types";
 import { useCreateEmbeddedWidget } from "@/hooks/dashboard/useCreateEmbeddedWidget";
 import { useUpdateEmbeddedWidget } from "@/hooks/dashboard/useUpdateEmbeddedWidget";
 import { useDeleteEmbeddedWidget } from "@/hooks/dashboard/useDeleteEmbeddedWidget";

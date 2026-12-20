@@ -1,0 +1,133 @@
+.layout {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  max-height: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  background-color: var(--background-alino-app);
+  padding: 20px;
+}
+
+.layout::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-color: var(--background-container);
+  -webkit-mask-image: url("/pattern.svg");
+  mask-image: url("/pattern.svg");
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 100px;
+  mask-size: 100px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  min-height: calc(100svh - 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topBar {
+  position: relative;
+  z-index: 200;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+.logo {
+  height: 36px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoutButton {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-container-color);
+  background-color: var(--background-container);
+  color: var(--icon-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.logoutButton:hover:not(:disabled) {
+  background-color: var(--background-over-container-solid);
+  color: var(--error-color);
+  border-color: var(--error-color);
+}
+
+.logoutButton:focus-visible {
+  outline: 2px solid var(--alino-secondary-color);
+  outline-offset: 2px;
+}
+
+.logoutButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.logoutIcon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 24px;
+}
+
+@media only screen and (max-width: 650px) {
+  .layout {
+    padding: 15px;
+  }
+
+  .shell {
+    min-height: calc(100svh - 30px);
+    gap: 15px;
+  }
+
+  .logo {
+    height: 30px;
+  }
+
+  .content {
+    justify-content: flex-start;
+    padding: 10px 0 30px;
+  }
+}

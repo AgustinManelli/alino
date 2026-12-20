@@ -14,7 +14,7 @@ import {
   FeatureUsage,
   ActiveSubscription,
 } from "@/lib/schemas/user.types";
-import { UserType } from "@/lib/schemas/database.types";
+import { UserType } from "@/lib/schemas/app.types";
 
 import { fileTypeFromBuffer } from "file-type";
 import { blobatar } from "blobatar";
@@ -64,20 +64,6 @@ export const getUser = cache(async () => {
     };
   }
 });
-
-export const setUsernameFirstTime = async (username: string) => {
-  try {
-    const { supabase } = await getAuthenticatedSupabaseClient();
-    const { data, error } = await supabase.rpc("set_username_first_time", {
-      p_username: username,
-    });
-    if (error) throw new Error(error.message);
-    return { data };
-  } catch (error: unknown) {
-    if (error instanceof Error) return { error: error.message };
-    return { error: "UNKNOWN_ERROR" };
-  }
-};
 
 interface SearchUsersResult {
   user_id: string;
@@ -612,41 +598,43 @@ export interface ApplyReferralCodeResult {
   success: boolean;
   referrer_code?: string;
   reward_days?: number;
-  message?: string;
-  error?: string;
+  total_referrals?: number;
+  error_code?: string;
 }
 
 export const applyReferralCodeAction = async (
   code: string,
-): Promise<{ data?: ApplyReferralCodeResult; error?: string }> => {
+): Promise<{ data?: ApplyReferralCodeResult; error?: string; errorCode?: string }> => {
   try {
-    if (!code?.trim()) return { error: "El código no puede estar vacío." };
+    if (!code?.trim()) {
+      return { error: "REFERRAL_CODE_EMPTY", errorCode: "REFERRAL_CODE_EMPTY" };
+    }
     const { supabase } = await getAuthenticatedSupabaseClient();
     const { data, error } = await supabase.rpc("apply_referral_code", {
       p_code: code.trim().toUpperCase(),
     });
 
-    if (error) return { error: error.message };
+    if (error) {
+      return { error: error.message, errorCode: error.message };
+    }
 
-    const parsed = data as {
-      success: boolean;
-      error?: string;
-      message?: string;
-      referrer_code?: string;
-      reward_days?: number;
-    };
+    const parsed = data as ApplyReferralCodeResult;
 
     if (!parsed.success) {
+      const codeKey = parsed.error_code || "UNKNOWN_ERROR";
       return {
-        error: parsed.error || "No se pudo aplicar el código de referido.",
+        error: codeKey,
+        errorCode: codeKey,
       };
     }
 
     revalidatePath("/alino-app", "layout");
     return { data: parsed };
   } catch (error: unknown) {
-    if (error instanceof Error) return { error: error.message };
-    return { error: UNKNOWN_ERROR_MESSAGE };
+    if (error instanceof Error) {
+      return { error: error.message, errorCode: "UNKNOWN_ERROR" };
+    }
+    return { error: UNKNOWN_ERROR_MESSAGE, errorCode: "UNKNOWN_ERROR" };
   }
 };
 

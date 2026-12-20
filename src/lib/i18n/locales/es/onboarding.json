@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "title": "Configura tu cuenta"
+  },
+  "welcomeTitle": "Bienvenido a Alino",
+  "customizeTitle": "Personaliza tu experiencia",
+  "preparingWorkspace": "Preparando tu espacio...",
+  "subtitle": "Antes de comenzar, define cómo quieres que los demás te identifiquen en Alino.",
+  "languageLabel": "Cambiar idioma",
+  "signOutLabel": "Cerrar sesión",
+  "signOutErrorTitle": "No se pudo cerrar sesión",
+  "signOutErrorMessage": "Ocurrió un error al cerrar la sesión. Intenta nuevamente.",
+  "username": {
+    "placeholder": "Elige un nombre de usuario",
+    "continue": "Continuar",
+    "invalid": "El nombre de usuario debe tener entre 3 y 30 caracteres (a-z, 0-9 y _)."
+  },
+  "preferences": {
+    "backAria": "Volver al paso anterior",
+    "backTitle": "Volver",
+    "stepBadge": "Pregunta {{current}} de 3",
+    "companionTitle": "Tu Alinito copiloto",
+    "avatarTitle": "Tu foto de perfil",
+    "skip": "Omitir por ahora",
+    "next": "Siguiente",
+    "saving": "Guardando...",
+    "submit": "Comenzar en Alino",
+    "goals": {
+      "title": "¿Cuál es tu objetivo principal?",
+      "description": "Elige el propósito central con el que usarás Alino.",
+      "workTitle": "Trabajo y proyectos",
+      "workDesc": "Gestión profesional, tareas y entregas",
+      "studyTitle": "Estudio y universidad",
+      "studyDesc": "Materias, exámenes y aprendizaje",
+      "personalTitle": "Organización personal",
+      "personalDesc": "Hábitos, rutinas diarias y metas",
+      "teamTitle": "Colaboración en equipo",
+      "teamDesc": "Proyectos compartidos y sincronización"
+    },
+    "roles": {
+      "title": "¿Cuál es tu rol o perfil principal?",
+      "description": "Personalizaremos tu panel y sugerencias de acuerdo a tu actividad.",
+      "dev": "Desarrollo y tecnología",
+      "design": "Diseño y creatividad",
+      "business": "Negocios y gestión",
+      "student": "Estudio y universidad",
+      "other": "Otro perfil"
+    },
+    "referrals": {
+      "title": "¿Cómo descubriste Alino?",
+      "description": "Nos ayuda a conocer los canales donde conectar mejor con la comunidad.",
+      "friend": "Recomendación de un amigo",
+      "social": "Redes sociales",
+      "google": "Búsqueda web / Google",
+      "other": "Otro canal",
+      "codePlaceholder": "Código de tu amigo (ej. ALN7K9X)",
+      "codeHelper": "Ingresa el código único de invitación de tu amigo para recibir días de Plan Pro gratis.",
+      "otherPlaceholder": "¿Dónde nos conociste? (ej. YouTube, TikTok, Podcast...)"
+    }
+  },
+  "errors": {
+    "title": "No se pudo completar la configuración",
+    "UNAUTHORIZED": "Tu sesión expiró. Inicia sesión nuevamente.",
+    "USER_NOT_FOUND": "No encontramos tu perfil de usuario.",
+    "ONBOARDING_ALREADY_COMPLETED": "Tu cuenta ya fue configurada.",
+    "INVALID_USERNAME": "El nombre de usuario debe tener entre 3 y 30 caracteres (a-z, 0-9 y _).",
+    "USERNAME_RESERVED": "Este nombre de usuario está reservado.",
+    "USERNAME_TAKEN": "Ese nombre de usuario ya está en uso.",
+    "INVALID_INPUT": "Revisa los datos ingresados e intenta nuevamente.",
+    "REFERRAL_APPLY_FAILED": "No se pudo aplicar el código de referido, pero tu cuenta ya quedó lista.",
+    "UNKNOWN_ERROR": "Ocurrió un error inesperado. Intenta nuevamente."
+  }
+}

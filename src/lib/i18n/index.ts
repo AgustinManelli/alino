@@ -8,6 +8,8 @@ import esConfig from "./locales/es/config.json";
 import esAssistant from "./locales/es/assistant.json";
 import esAchievements from "./locales/es/achievements.json";
 import esWidgets from "./locales/es/widgets.json";
+import esAuth from "./locales/es/auth.json";
+import esOnboarding from "./locales/es/onboarding.json";
 import enCommon from "./locales/en/common.json";
 import enShop from "./locales/en/shop.json";
 import enCosmetics from "./locales/en/cosmetics.json";
@@ -16,6 +18,8 @@ import enConfig from "./locales/en/config.json";
 import enAssistant from "./locales/en/assistant.json";
 import enAchievements from "./locales/en/achievements.json";
 import enWidgets from "./locales/en/widgets.json";
+import enAuth from "./locales/en/auth.json";
+import enOnboarding from "./locales/en/onboarding.json";
 
 export const defaultResources = {
   es: {
@@ -27,6 +31,8 @@ export const defaultResources = {
     assistant: esAssistant,
     achievements: esAchievements,
     widgets: esWidgets,
+    auth: esAuth,
+    onboarding: esOnboarding,
   },
   en: {
     common: enCommon,
@@ -37,6 +43,8 @@ export const defaultResources = {
     assistant: enAssistant,
     achievements: enAchievements,
     widgets: enWidgets,
+    auth: enAuth,
+    onboarding: enOnboarding,
   },
 };
 
@@ -55,6 +63,8 @@ if (!i18n.isInitialized) {
       "assistant",
       "achievements",
       "widgets",
+      "auth",
+      "onboarding",
     ],
     interpolation: {
       escapeValue: false,

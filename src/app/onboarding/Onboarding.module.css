@@ -1,0 +1,87 @@
+.initialUserConfigurationContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 0;
+  width: 100%;
+}
+
+.textsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 400;
+  font-size: 14.5px;
+  text-align: center;
+  line-height: 1.5;
+  max-width: 380px;
+}
+
+.subtitle {
+  color: var(--placeholder-text-color);
+}
+
+.celebrationWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px 20px;
+  pointer-events: none;
+  user-select: none;
+  text-align: center;
+}
+
+.celebrationTextGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.initialText {
+  color: var(--text);
+  font-size: 36px;
+  font-weight: 900;
+  user-select: none;
+  text-align: center;
+  letter-spacing: -0.5px;
+}
+
+.preparingRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--placeholder-text-color);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.preparingLoader {
+  width: 16px;
+  height: 16px;
+  stroke: var(--alino-secondary-color);
+  stroke-width: 2.5;
+}
+
+@media only screen and (max-width: 650px) {
+  .textsContainer {
+    font-size: 14px;
+  }
+
+  .initialText {
+    font-size: 28px;
+  }
+}

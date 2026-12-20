@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { type Table } from "dexie";
 import { offlineDb, type SyncQueueItem, type SidebarActionType } from "./db";
-import type { ListsType, FolderType, TaskType } from "@/lib/schemas/database.types";
+import type { ListsType, FolderType, TaskType } from "@/lib/schemas/app.types";
 import { syncBatchSidebar } from "@/lib/api/sync/actions";
 import { useSyncStore } from "@/store/useSyncStore";
 import { useTodoDataStore } from "@/store/useTodoDataStore";

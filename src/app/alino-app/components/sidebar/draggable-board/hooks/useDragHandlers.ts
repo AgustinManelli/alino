@@ -6,7 +6,7 @@ import type {
   DragEndEvent,
   DragOverEvent,
 } from "@dnd-kit/core";
-import type { ListsType, FolderType } from "@/lib/schemas/database.types";
+import type { ListsType, FolderType } from "@/lib/schemas/app.types";
 import type { NormalizedItem } from "../utils/types";
 import { calcRankForInsertion, compareRanks, parseRank } from "@/lib/lexorank";
 import { LexoRank } from "lexorank";

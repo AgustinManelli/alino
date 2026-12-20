@@ -1,11 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import {
-  AchievementsOverview,
-  ClaimRewardResult,
-  LevelItem,
-} from "@/lib/schemas/database.types";
+import { AchievementsOverview, ClaimRewardResult, LevelItem } from "@/lib/schemas/app.types";
 import {
   getUserAchievementsAction,
   claimAchievementRewardAction,

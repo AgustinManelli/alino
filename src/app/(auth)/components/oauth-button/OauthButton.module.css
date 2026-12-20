@@ -1,19 +1,58 @@
-.LoginOauth {
+.loginOauth {
   cursor: pointer;
   width: 100%;
-  height: 50px;
-  border: none;
+  height: 46px;
   font-weight: 600;
-  border-radius: 20px;
+  font-size: 14px;
+  border-radius: 15px;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
-  box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.05);
-  background-color: var(--outauthBackground);
-  transition: background-color 0.3s ease-in-out;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.LoginOauth:hover {
-  background-color: var(--outauthHover);
+.loginOauth:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.google {
+  color: #1c1c1c;
+  background-color: #ffffff;
+  border: 1px solid var(--border-container-color);
+  --oauth-loader-color: #1c1c1c;
+}
+
+.google:hover:not(:disabled) {
+  background-color: #f3f3f3;
+}
+
+.github {
+  color: #ffffff;
+  background-color: #1c1c1c;
+  border: 1px solid #1c1c1c;
+  --oauth-loader-color: #ffffff;
+}
+
+.github:hover:not(:disabled) {
+  background-color: #2b2b2b;
+}
+
+.loadingIcon {
+  width: 22px;
+  height: 22px;
+  stroke: var(--oauth-loader-color);
+  stroke-width: 3;
+  transform: scale(0.8);
+}
+
+.label {
+  line-height: 1;
 }

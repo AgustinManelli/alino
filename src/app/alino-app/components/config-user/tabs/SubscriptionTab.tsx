@@ -9,7 +9,7 @@ import {
   FolderClosed,
   Crown,
 } from "@/components/ui/icons/icons";
-import { UserType } from "@/lib/schemas/database.types";
+import { UserType } from "@/lib/schemas/app.types";
 import { FeatureUsage, ActiveSubscription } from "@/lib/schemas/user.types";
 import { redeemPromoCodeAction } from "@/lib/api/user/actions";
 import { customToast } from "@/lib/toasts";

@@ -3,10 +3,7 @@
 import { create } from "zustand";
 import { ResponsiveLayouts } from "react-grid-layout";
 
-import {
-  AppUpdatesType,
-  DashboardData,
-} from "@/lib/schemas/database.types";
+import { AppUpdatesType, DashboardData } from "@/lib/schemas/app.types";
 import {
   PredefinedWidget,
   WidgetInstance,

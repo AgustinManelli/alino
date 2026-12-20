@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { useUserDataStore } from "@/store/useUserDataStore";
@@ -19,6 +18,14 @@ import { CompanionOverlayHost } from "./components/CompanionOverlayHost";
 import { hasAIFeatureAccess } from "@/lib/ai/permissions";
 import { useAchievementsStore } from "@/store/useAchievementsStore";
 
+import styles from "./AlinoAppLayout.module.css";
+import { ModalRenderer } from "@/components/ui/ModalRenderer";
+
+import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
+import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
+import { useGlobalShortcutsListener } from "@/hooks/useKeyboardShortcuts";
+import { useOfflineSync } from "@/lib/offline/useOfflineSync";
+
 const AIAssistantChat = dynamic(
   () =>
     import("./components/ai-assistant-chat").then((m) => m.AIAssistantChat),
@@ -33,27 +40,11 @@ const AchievementsGalleryModal = dynamic(
   { ssr: false },
 );
 
-const InitialUserConfiguration = dynamic(
-  () =>
-    import("./components/initial-user-configuration").then(
-      (m) => m.InitialUserConfiguration,
-    ),
-  { ssr: false },
-);
-
-import styles from "./AlinoAppLayout.module.css";
-import { ModalRenderer } from "@/components/ui/ModalRenderer";
-
-import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
-import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
-import { useGlobalShortcutsListener } from "@/hooks/useKeyboardShortcuts";
-import { useOfflineSync } from "@/lib/offline/useOfflineSync";
-
-interface Props {
+interface AppContentProps {
   children: React.ReactNode;
 }
 
-export const AppContent = ({ children }: Props) => {
+export const AppContent = ({ children }: AppContentProps) => {
   useGlobalShortcutsListener();
   useOfflineSync();
   const user = useUserDataStore((state) => state.user);
@@ -64,32 +55,16 @@ export const AppContent = ({ children }: Props) => {
     (state) => state.isGalleryOpen,
   );
 
-  const [showConfiguration, setShowConfiguration] = useState(
-    user?.user_private?.initial_username_prompt_shown ?? false,
-  );
-
-  const handleConfigurationComplete = () => {
-    setShowConfiguration(false);
-  };
-
-
-
   const pendingListId = useSidebarStateStore((state) => state.pendingListId);
   const isNavigating = useDeferredLoading(pendingListId !== null, 150);
-
-  if (showConfiguration) {
-    return (
-      <AnimatePresence>
-        <InitialUserConfiguration onComplete={handleConfigurationComplete} />
-      </AnimatePresence>
-    );
-  }
 
   const containerClassName = [
     styles.appContentContainer,
     !isMobile && sidebarPosition === "right" ? styles.sidebarRight : "",
     !isMobile && sidebarCollapsed ? "collapsed" : "",
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className={containerClassName}>
@@ -107,8 +82,7 @@ export const AppContent = ({ children }: Props) => {
               right: 0,
               height: "2.5px",
               zIndex: 99999,
-              background: "linear-gradient(90deg, #008FFD, #6AC3FF)",
-              boxShadow: "0 0 10px rgba(0, 143, 253, 0.7)",
+              backgroundColor: "var(--alino-secondary-color)",
               pointerEvents: "none",
             }}
           />

@@ -7,7 +7,7 @@ import { globalUserStore } from "@/store/useUserDataStore";
 import { calculateNewIndex, handleError, readFolderMembershipCount, makeMembershipCountPayload } from "@/store/todoUtils";
 import { calculateNewRank, calcRankForInsertion, compareRanks } from "@/lib/lexorank";
 import { insertList } from "@/lib/api/list/actions";
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 
 import {
   saveSingleListToIndexedDB,

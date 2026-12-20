@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { getUser } from "@/lib/api/user/actions";
 import { getLists } from "@/lib/api/list/actions";
 import { getStreakData } from "@/lib/api/dashboard/actions";
+import { SIGN_IN_PATH } from "@/lib/auth/constants";
+import { ONBOARDING_PATH } from "@/lib/onboarding/constants";
 import { StreakData } from "@/hooks/dashboard/useStreak";
 import { UserStoreProvider } from "@/components/providers/UserStoreProvider";
 import { type UserPreferences } from "@/store/useUserPreferencesStore";
@@ -19,17 +21,23 @@ export default async function AlinoAppLayout({
 }: {
   children?: React.ReactNode;
 }) {
-  const [userResult, listsResult, streakResult] = await Promise.all([
-    getUser(),
+  const userResult = await getUser();
+
+  if (userResult.error || !userResult.data?.user) {
+    redirect(SIGN_IN_PATH);
+  }
+
+  const user = userResult.data.user;
+
+  if (user.user_private?.onboarding_completed !== true) {
+    redirect(ONBOARDING_PATH);
+  }
+
+  const [listsResult, streakResult] = await Promise.all([
     getLists(),
     getStreakData(),
   ]);
 
-  if (userResult.error || !userResult.data?.user) {
-    redirect("/sign-in");
-  }
-
-  const user = userResult.data.user;
   const cookieStore = cookies();
 
   const initialSidebarCollapsed =

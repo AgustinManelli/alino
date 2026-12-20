@@ -43,6 +43,7 @@
 
 .backLinkContainer {
   position: absolute;
+  z-index: 50;
   width: fit-content;
   height: fit-content;
   top: 0;
@@ -51,10 +52,14 @@
 
 .themeSelectorContainer {
   position: absolute;
+  z-index: 50;
   width: fit-content;
   height: fit-content;
   top: 0;
   right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .authForm {
@@ -71,9 +76,8 @@
   border: 1px solid var(--border-container-color);
   overflow: hidden;
   box-shadow:
-    0 4px 12px rgba(12, 20, 66, 0.02),
-    0 30px 80px rgba(12, 20, 66, 0.08),
-    inset 0 0 0 0 #e6e9ed;
+    rgba(12, 20, 66, 0.02) 0px 4px 12px,
+    rgba(12, 20, 66, 0.08) 0px 30px 80px;
 }
 
 .backgroundBlur {
@@ -100,7 +104,7 @@
 
 @media only screen and (max-width: 650px) {
   .layout {
-    padding: 20px 20px;
+    padding: 20px;
   }
 
   .authForm {

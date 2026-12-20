@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { getDashboardBatch } from "@/lib/api/dashboard/actions";
 import { useDashboardStore } from "@/store/useDashboardStore";
-import { DashboardData } from "@/lib/schemas/database.types";
+import { DashboardData } from "@/lib/schemas/app.types";
 import { useSyncStore } from "@/store/useSyncStore";
 import { customToast } from "@/lib/toasts";
 

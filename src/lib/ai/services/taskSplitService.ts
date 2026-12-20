@@ -10,7 +10,7 @@ import {
 import { wrapUserPromptSafely } from "../promptContext";
 import { AI_DEFAULT_CREDIT_COSTS } from "../creditCosts";
 import { deductAICredits } from "../credits";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 
 const SPLIT_TASK_SYSTEM_PROMPT = `Eres un asistente de productividad personal. Tu misión es analizar una tarea compleja o general y descomponerla en subtareas más pequeñas, concretas y completables.
 

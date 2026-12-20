@@ -1,0 +1,35 @@
+.triggerCode {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.itemContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--text);
+}
+
+.itemCode {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--placeholder-text-color);
+  min-width: 20px;
+}
+
+.itemLabel {
+  font-size: 13px;
+}
+
+.active {
+  background-color: var(--background-over-container);
+  font-weight: 600;
+}
+
+.active .itemCode {
+  color: var(--alino-secondary-color);
+}

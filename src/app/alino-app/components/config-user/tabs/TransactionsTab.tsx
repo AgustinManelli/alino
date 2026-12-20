@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/icons/icons";
 import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UserType } from "@/lib/schemas/database.types";
+import { UserType } from "@/lib/schemas/app.types";
 import {
   getUserTransactionsHistoryAction,
   BillingTransaction,

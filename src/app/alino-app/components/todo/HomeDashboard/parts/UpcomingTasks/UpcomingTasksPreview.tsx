@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 import styles from "./UpcomingTasks.module.css";
-import { TaskType } from "@/lib/schemas/database.types";
+import { TaskType } from "@/lib/schemas/app.types";
 import { DummyTaskCard } from "./DummyTaskCard";
 
 export const UpcomingTasksPreview = () => {
@@ -12,6 +12,7 @@ export const UpcomingTasksPreview = () => {
       task_id: "mock-1",
       task_content: `<p>${t("widgets:items.upcoming-tasks.mockTask", "Reunión de equipo con diseño")}</p>`,
       completed: false,
+      completed_at: null,
       created_at: new Date().toISOString(),
       created_by: null,
       description: null,

@@ -253,8 +253,17 @@
         "placeholder": "Friend's unique code (e.g. ALN7K9X)",
         "button": "Redeem code",
         "loading": "...",
-        "success": "Code applied successfully!",
-        "alreadyReferred": "You have already redeemed your referral benefit"
+        "success": "Code applied successfully! You received {{days}} free days of the Pro Plan.",
+        "alreadyReferred": "You have already redeemed your referral benefit",
+        "errors": {
+          "UNAUTHORIZED": "Your session expired. Please sign in again.",
+          "REFERRAL_CODE_EMPTY": "The code cannot be empty.",
+          "REFERRAL_NOT_FOUND": "No user was found with that referral code.",
+          "SELF_REFERRAL_NOT_ALLOWED": "You cannot use your own referral code.",
+          "REFERRAL_ALREADY_USED": "You have already redeemed a referral code.",
+          "RECIPROCAL_REFERRAL_NOT_ALLOWED": "You cannot redeem the code of a user you already invited.",
+          "UNKNOWN_ERROR": "Could not apply the referral code."
+        }
       }
     },
     "security": {

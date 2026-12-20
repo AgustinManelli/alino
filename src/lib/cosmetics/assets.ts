@@ -1,7 +1,4 @@
-import type {
-  CosmeticAsset,
-  CosmeticAssetSource,
-} from "@/lib/schemas/database.types";
+import type { CosmeticAsset, CosmeticAssetSource } from "@/lib/schemas/app.types";
 
 const transitionAssetPattern = /^\/api\/cosmetics\/[a-z0-9][a-z0-9_-]{0,99}\?/;
 

@@ -8,7 +8,7 @@ import {
   WidgetLimits,
   DashboardFullPayload,
 } from "@/lib/schemas/dashboard.types";
-import { AppUpdatesType, DashboardData } from "@/lib/schemas/database.types";
+import { AppUpdatesType, DashboardData } from "@/lib/schemas/app.types";
 import { StreakPackage } from "@/lib/api/shop/actions";
 
 const UNKNOWN_ERROR = "Error desconocido.";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Blobatar } from "@blobatar/react";
 import { gaze, type Gaze } from "blobatar/gaze";
@@ -25,21 +25,23 @@ import {
 import { UserAvatar } from "@/components/ui/UserAvatar/UserAvatar";
 import { getStoredReferralCode } from "@/lib/utils/referral";
 import { getBlobatarSeed } from "@/lib/utils/avatar";
+import type { OnboardingMessages } from "@/lib/onboarding/i18n";
 import styles from "./OnboardingPreferencesStep.module.css";
 
-export interface OnboardingData {
+export interface OnboardingSurveyPayload {
   goal: string | null;
   role: string | null;
   referral: string | null;
-  referral_detail?: string | null;
-  referral_code?: string | null;
+  referralDetail?: string | null;
+  referralCode?: string | null;
 }
 
-interface Props {
+interface OnboardingPreferencesStepProps {
   avatarUrl: string | null;
   username: string;
+  messages: OnboardingMessages;
   onBack: () => void;
-  onSubmit: (data: OnboardingData) => void;
+  onSubmit: (data: OnboardingSurveyPayload) => void;
   onSkip: () => void;
   isSubmitting?: boolean;
 }
@@ -47,12 +49,13 @@ interface Props {
 export const OnboardingPreferencesStep = ({
   avatarUrl,
   username,
+  messages,
   onBack,
   onSubmit,
   onSkip,
   isSubmitting = false,
-}: Props) => {
-  const blobatarSeed = React.useMemo(
+}: OnboardingPreferencesStepProps) => {
+  const blobatarSeed = useMemo(
     () => getBlobatarSeed(avatarUrl, username),
     [avatarUrl, username],
   );
@@ -68,7 +71,6 @@ export const OnboardingPreferencesStep = ({
   const [companionExpression, setCompanionExpression] =
     useState<Expression>(idle);
   const expressionTimerRef = useRef<NodeJS.Timeout | null>(null);
-
   const companionContainerRef = useRef<HTMLDivElement | null>(null);
   const gazeDriverRef = useRef<Gaze | null>(null);
 
@@ -84,8 +86,7 @@ export const OnboardingPreferencesStep = ({
     }
 
     svg.style.setProperty("--mo-track-travel", "3px");
-    const driver = gaze(svg, { target: "pointer" });
-    gazeDriverRef.current = driver;
+    gazeDriverRef.current = gaze(svg, { target: "pointer" });
   }, []);
 
   const setCompanionRef = useCallback(
@@ -129,62 +130,49 @@ export const OnboardingPreferencesStep = ({
     }, 1100);
   };
 
+  const p = messages.preferences;
+
   const goals = [
     {
       id: "work",
-      title: "Trabajo & Proyectos",
-      desc: "Gestión profesional, tareas y entregas",
+      title: p.goals.workTitle,
+      desc: p.goals.workDesc,
       icon: <WorkProjectsIcon className={styles.cardIcon} />,
     },
     {
       id: "study",
-      title: "Estudio & Universidad",
-      desc: "Materias, exámenes y aprendizaje",
+      title: p.goals.studyTitle,
+      desc: p.goals.studyDesc,
       icon: <StudyUniversityIcon className={styles.cardIcon} />,
     },
     {
       id: "personal",
-      title: "Organización Personal",
-      desc: "Hábitos, rutinas diarias y metas",
+      title: p.goals.personalTitle,
+      desc: p.goals.personalDesc,
       icon: <PersonalOrganizationIcon className={styles.cardIcon} />,
     },
     {
       id: "team",
-      title: "Colaboración en Equipo",
-      desc: "Proyectos compartidos y sincronización",
+      title: p.goals.teamTitle,
+      desc: p.goals.teamDesc,
       icon: <TeamCollaborationIcon className={styles.cardIcon} />,
     },
   ];
 
   const roles = [
-    { id: "dev", label: "Desarrollo & Tecnología" },
-    { id: "design", label: "Diseño & Creatividad" },
-    { id: "business", label: "Negocios & Gestión" },
-    { id: "student", label: "Estudio & Universidad" },
-    { id: "other", label: "Otro perfil" },
+    { id: "dev", label: p.roles.dev },
+    { id: "design", label: p.roles.design },
+    { id: "business", label: p.roles.business },
+    { id: "student", label: p.roles.student },
+    { id: "other", label: p.roles.other },
   ];
 
   const referrals = [
-    { id: "friend", label: "Recomendación de un amigo" },
-    { id: "social", label: "Redes sociales" },
-    { id: "google", label: "Búsqueda web / Google" },
-    { id: "other", label: "Otro canal" },
+    { id: "friend", label: p.referrals.friend },
+    { id: "social", label: p.referrals.social },
+    { id: "google", label: p.referrals.google },
+    { id: "other", label: p.referrals.other },
   ];
-
-  const handleSelectGoal = (id: string) => {
-    setSelectedGoal(id);
-    triggerReaction(happy);
-  };
-
-  const handleSelectRole = (id: string) => {
-    setSelectedRole(id);
-    triggerReaction(wink);
-  };
-
-  const handleSelectReferral = (id: string) => {
-    setSelectedReferral(id);
-    triggerReaction(love);
-  };
 
   const handleBack = () => {
     if (currentSubStep === 1) {
@@ -207,14 +195,16 @@ export const OnboardingPreferencesStep = ({
       goal: selectedGoal,
       role: selectedRole,
       referral: selectedReferral,
-      referral_detail:
-        selectedReferral === "other"
-          ? referralDetail.trim() || null
-          : null,
-      referral_code:
-        referralCodeInput.trim().replace(/^@/, "") || null,
+      referralDetail:
+        selectedReferral === "other" ? referralDetail.trim() || null : null,
+      referralCode: referralCodeInput.trim().replace(/^@/, "") || null,
     });
   };
+
+  const stepBadgeLabel = p.stepBadge.replace(
+    "{{current}}",
+    String(currentSubStep),
+  );
 
   return (
     <div className={styles.stepContainer}>
@@ -224,20 +214,18 @@ export const OnboardingPreferencesStep = ({
             type="button"
             className={styles.backButton}
             onClick={handleBack}
-            aria-label="Volver al paso anterior"
-            title="Volver"
+            aria-label={p.backAria}
+            title={p.backTitle}
           >
             <ArrowLeft style={{ width: "16px", height: "16px" }} />
           </button>
-          <span className={styles.stepBadge}>
-            Pregunta {currentSubStep} de 3
-          </span>
+          <span className={styles.stepBadge}>{stepBadgeLabel}</span>
         </div>
 
         <div
           ref={setCompanionRef}
           className={styles.companionWrapper}
-          title={isBlobatar ? "Tu Alinito copiloto" : "Tu foto de perfil"}
+          title={isBlobatar ? p.companionTitle : p.avatarTitle}
         >
           {isBlobatar && blobatarSeed ? (
             <Blobatar
@@ -275,12 +263,8 @@ export const OnboardingPreferencesStep = ({
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <div className={styles.questionHeader}>
-              <h3 className={styles.questionTitle}>
-                ¿Cuál es tu objetivo principal?
-              </h3>
-              <p className={styles.questionDesc}>
-                Elige el propósito central con el que usarás Alino.
-              </p>
+              <h3 className={styles.questionTitle}>{p.goals.title}</h3>
+              <p className={styles.questionDesc}>{p.goals.description}</p>
             </div>
 
             <div className={styles.cardsGrid}>
@@ -291,7 +275,10 @@ export const OnboardingPreferencesStep = ({
                     key={item.id}
                     type="button"
                     className={`${styles.optionCard} ${isSelected ? styles.optionCardSelected : ""}`}
-                    onClick={() => handleSelectGoal(item.id)}
+                    onClick={() => {
+                      setSelectedGoal(item.id);
+                      triggerReaction(happy);
+                    }}
                     whileTap={{ scale: 0.98 }}
                   >
                     <div className={styles.cardHeader}>
@@ -316,12 +303,8 @@ export const OnboardingPreferencesStep = ({
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <div className={styles.questionHeader}>
-              <h3 className={styles.questionTitle}>
-                ¿Cuál es tu rol o perfil principal?
-              </h3>
-              <p className={styles.questionDesc}>
-                Personalizaremos tu panel y sugerencias de acuerdo a tu actividad.
-              </p>
+              <h3 className={styles.questionTitle}>{p.roles.title}</h3>
+              <p className={styles.questionDesc}>{p.roles.description}</p>
             </div>
 
             <div className={styles.optionsList}>
@@ -332,7 +315,10 @@ export const OnboardingPreferencesStep = ({
                     key={r.id}
                     type="button"
                     className={`${styles.listOptionItem} ${isSelected ? styles.listOptionItemSelected : ""}`}
-                    onClick={() => handleSelectRole(r.id)}
+                    onClick={() => {
+                      setSelectedRole(r.id);
+                      triggerReaction(wink);
+                    }}
                   >
                     <span>{r.label}</span>
                     <div
@@ -357,12 +343,8 @@ export const OnboardingPreferencesStep = ({
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <div className={styles.questionHeader}>
-              <h3 className={styles.questionTitle}>
-                ¿Cómo descubriste Alino?
-              </h3>
-              <p className={styles.questionDesc}>
-                Nos ayuda a conocer los canales donde conectar mejor con la comunidad.
-              </p>
+              <h3 className={styles.questionTitle}>{p.referrals.title}</h3>
+              <p className={styles.questionDesc}>{p.referrals.description}</p>
             </div>
 
             <div className={styles.optionsList}>
@@ -373,7 +355,10 @@ export const OnboardingPreferencesStep = ({
                     <button
                       type="button"
                       className={`${styles.listOptionItem} ${isSelected ? styles.listOptionItemSelected : ""}`}
-                      onClick={() => handleSelectReferral(ref.id)}
+                      onClick={() => {
+                        setSelectedReferral(ref.id);
+                        triggerReaction(love);
+                      }}
                     >
                       <span>{ref.label}</span>
                       <div
@@ -397,10 +382,12 @@ export const OnboardingPreferencesStep = ({
                               <input
                                 type="text"
                                 className={styles.referralFriendField}
-                                placeholder="Código de tu amigo (ej. ALN7K9X)"
+                                placeholder={p.referrals.codePlaceholder}
                                 value={referralCodeInput}
                                 onChange={(e) => {
-                                  const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                                  const raw = e.target.value
+                                    .toUpperCase()
+                                    .replace(/[^A-Z0-9]/g, "");
                                   setReferralCodeInput(raw);
                                 }}
                                 maxLength={12}
@@ -408,7 +395,7 @@ export const OnboardingPreferencesStep = ({
                               />
                             </div>
                             <span className={styles.referralHelperText}>
-                              Ingresa el código único de invitación de tu amigo para recibir días de Plan Pro gratis.
+                              {p.referrals.codeHelper}
                             </span>
                           </motion.div>
                         )}
@@ -428,7 +415,7 @@ export const OnboardingPreferencesStep = ({
                             <input
                               type="text"
                               className={styles.otherInputField}
-                              placeholder="¿Dónde nos conociste? (ej. YouTube, TikTok, Podcast...)"
+                              placeholder={p.referrals.otherPlaceholder}
                               value={referralDetail}
                               onChange={(e) => setReferralDetail(e.target.value)}
                               maxLength={100}
@@ -453,7 +440,7 @@ export const OnboardingPreferencesStep = ({
           onClick={onSkip}
           disabled={isSubmitting}
         >
-          Omitir por ahora
+          {p.skip}
         </button>
 
         <div className={styles.actionsRight}>
@@ -468,7 +455,7 @@ export const OnboardingPreferencesStep = ({
                 (currentSubStep === 2 && !selectedRole)
               }
             >
-              <span>Siguiente</span>
+              <span>{p.next}</span>
             </button>
           ) : (
             <button
@@ -478,10 +465,10 @@ export const OnboardingPreferencesStep = ({
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                "Guardando..."
+                p.saving
               ) : (
                 <>
-                  <span>Comenzar en Alino</span>
+                  <span>{p.submit}</span>
                   <SendIcon style={{ width: "15px", height: "15px" }} />
                 </>
               )}

@@ -9,7 +9,7 @@ import { LevelBadge } from "@/config/levelBadges";
 import { AchievementIllustration } from "@/config/achievementIcons";
 import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
 import { showAchievementToast } from "@/components/ui/toaster/achievement-toaster";
-import { AchievementItem } from "@/lib/schemas/database.types";
+import { AchievementItem } from "@/lib/schemas/app.types";
 import { WidgetProps } from "@/types/widgetContract";
 import { UpcomingAchievementsPreview } from "./UpcomingAchievementsPreview";
 import styles from "./UpcomingAchievements.module.css";

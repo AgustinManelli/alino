@@ -1,42 +1,39 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 
 import { LoadingIcon } from "@/components/ui/icons/icons";
+import { USERNAME_REGEX } from "@/lib/onboarding/constants";
+import type { OnboardingMessages } from "@/lib/onboarding/i18n";
 import styles from "./UsernameInput.module.css";
 
-type Props = {
+interface UsernameInputProps {
   initialValue?: string;
-  onSubmit?: (username: string) => Promise<string | null>;
+  messages: OnboardingMessages;
+  onSubmit: (username: string) => Promise<string | null>;
   onChangeValue?: (username: string) => void;
-  placeholder?: string;
   disabled?: boolean;
   externalError?: string | null;
-};
+}
 
 export const UsernameInput = ({
   initialValue = "",
+  messages,
   onSubmit,
   onChangeValue,
-  placeholder = "Elige un nombre de usuario",
   disabled = false,
   externalError = null,
-}: Props) => {
+}: UsernameInputProps) => {
   const [username, setUsername] = useState<string>(initialValue);
   const [error, setError] = useState<string | null>(externalError);
   const [loading, setLoading] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (externalError) {
       setError(externalError);
     }
   }, [externalError]);
-
-  const validate = (value: string) => {
-    const v = value.trim().toLowerCase();
-    return /^[a-z0-9_]{3,30}$/.test(v);
-  };
 
   const handleSubmit = async () => {
     if (disabled || loading) return;
@@ -44,25 +41,19 @@ export const UsernameInput = ({
     setError(null);
     const cleaned = username.trim().toLowerCase();
 
-    if (!validate(cleaned)) {
-      setError("El nombre de usuario debe tener 3-30 caracteres: a-z, 0-9 y _");
+    if (!USERNAME_REGEX.test(cleaned)) {
+      setError(messages.username.invalid);
       return;
     }
 
     setLoading(true);
-    if (onSubmit) {
+    try {
       const resultError = await onSubmit(cleaned);
       if (resultError) {
         setError(resultError);
       }
-    }
-    setLoading(false);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSubmit();
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -71,14 +62,14 @@ export const UsernameInput = ({
       className={styles.alinoUsernameInputWrapper}
       onSubmit={(e) => {
         e.preventDefault();
-        handleSubmit();
+        void handleSubmit();
       }}
     >
       <div className={styles.container}>
         <div
           className={styles.alinoUsernameInput}
           role="group"
-          aria-labelledby="username-label"
+          aria-label={messages.username.placeholder}
         >
           <span className={styles.alinoAt} aria-hidden>
             @
@@ -92,48 +83,42 @@ export const UsernameInput = ({
               onChangeValue?.(val);
               if (error) setError(null);
             }}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            aria-invalid={!!error}
+            placeholder={messages.username.placeholder}
+            aria-invalid={Boolean(error)}
             aria-describedby={error ? "username-error" : undefined}
             disabled={disabled || loading}
             inputMode="text"
             autoComplete="username"
-            maxLength={30}
+            autoCapitalize="none"
+            spellCheck={false}
           />
         </div>
 
-        <button
+        <motion.button
           type="submit"
           className={styles.alinoSubmitBtn}
           disabled={disabled || loading}
-          aria-disabled={disabled || loading}
+          whileTap={disabled || loading ? undefined : { scale: 0.97 }}
         >
           {loading ? (
             <LoadingIcon
               style={{
                 width: "20px",
-                height: "auto",
-                stroke: `white`,
-                strokeWidth: "3",
+                height: "20px",
+                stroke: "#ffffff",
+                strokeWidth: 3,
               }}
             />
           ) : (
-            "Siguiente"
+            messages.username.continue
           )}
-        </button>
+        </motion.button>
       </div>
+
       {error && (
-        <motion.div
-          id="username-error"
-          className={styles.alinoError}
-          role="alert"
-          initial={{ height: "0px" }}
-          animate={{ height: "initial" }}
-          exit={{ height: "0px" }}
-        >
+        <p id="username-error" className={styles.alinoError} role="alert">
           {error}
-        </motion.div>
+        </p>
       )}
     </form>
   );

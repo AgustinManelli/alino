@@ -3,7 +3,7 @@
 import { useCallback, useRef, memo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { ListsType } from "@/lib/schemas/database.types";
+import { ListsType } from "@/lib/schemas/app.types";
 import { ColorPicker } from "@/components/ui/ColorPicker/ListColorPicker";
 
 import { hexColorSchema } from "@/lib/schemas/list/validation";

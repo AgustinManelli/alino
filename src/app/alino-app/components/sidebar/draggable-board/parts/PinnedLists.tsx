@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ListCard } from "../../list-card";
 import { SortableFolder } from "../../folders/sortable-folder";
-import type { ListsType, FolderType } from "@/lib/schemas/database.types";
+import type { ListsType, FolderType } from "@/lib/schemas/app.types";
 import type { PinnedItem } from "../hooks/useCombinedItems";
 import type { NormalizedItem } from "../utils/types";
 import { compareRanks } from "@/lib/lexorank";

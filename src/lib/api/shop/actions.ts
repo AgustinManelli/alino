@@ -53,7 +53,7 @@ export interface StreakPackage {
   sort_order: number;
 }
 
-import { AICreditPack } from "@/lib/schemas/database.types";
+import { AICreditPack } from "@/lib/schemas/app.types";
 
 export interface ShopCatalogPayload {
   coin_packs: CoinPack[];

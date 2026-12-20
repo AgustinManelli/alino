@@ -7,7 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { WindowModal } from "@/components/ui/WindowModal";
 import { customToast } from "@/lib/toasts";
 import { createClient } from "@/utils/supabase/client";
-import { UserType } from "@/lib/schemas/database.types";
+import { performLogout } from "@/lib/auth/client-actions";
+import { UserType } from "@/lib/schemas/app.types";
 import {
   updateUserSecuritySettingsAction,
   exportUserDataAction,
@@ -182,10 +183,11 @@ export function SecurityTab({ user, updateUser }: SecurityTabProps) {
       }
 
       customToast.success(t("config:account.security.dangerZone.deleteSuccess"));
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      localStorage.clear();
-      window.location.href = "/sign-in";
+      await performLogout({
+        scope: "local",
+        clearAllStorage: true,
+        ignoreSignOutError: true,
+      });
     } catch (err: unknown) {
       const msg =
         err instanceof Error

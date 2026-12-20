@@ -6,7 +6,7 @@ import type { Variants } from "motion/react";
 
 import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
-import { FolderType } from "@/lib/schemas/database.types";
+import { FolderType } from "@/lib/schemas/app.types";
 import { FolderClosed, MoreVertical } from "@/components/ui/icons/icons";
 import styles from "./SortableFolder.module.css";
 import folderInfoStyles from "@/components/ui/folder-info-edit/FolderInfoEdit.module.css";

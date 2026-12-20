@@ -2,12 +2,7 @@
 
 import { type ReactNode, useRef, useEffect } from "react";
 import { type StoreApi } from "zustand";
-import {
-  UserType,
-  ListsType,
-  FolderType,
-  TaskType,
-} from "@/lib/schemas/database.types";
+import { UserType, ListsType, FolderType, TaskType } from "@/lib/schemas/app.types";
 import {
   createUserDataStore,
   UserStoreContext,
