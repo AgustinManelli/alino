@@ -502,7 +502,10 @@ export const AIAssistantChat = () => {
           }),
         });
       } catch (err: unknown) {
-        console.error("[AIAssistantChat] Failed to persist canceled action:", err);
+        console.error(
+          "[AIAssistantChat] Failed to persist canceled action:",
+          err,
+        );
       }
     }
 
@@ -699,7 +702,9 @@ export const AIAssistantChat = () => {
               )}
 
               {messages.length === 0 ? (
-                <div className={`${styles.messageRow} ${styles.messageRowAssistant}`}>
+                <div
+                  className={`${styles.messageRow} ${styles.messageRowAssistant}`}
+                >
                   <div className={styles.bubbleAssistant}>
                     <p>
                       <strong>{t("welcomeTitle")}</strong>
