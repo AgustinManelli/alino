@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   getAuthenticatedUser,
   checkAIFeatureAccess,
+  checkAIRateLimit,
   preCheckAICredits,
 } from "@/lib/ai/aiMiddleware";
 import { getAIAgentOrchestrator } from "@/lib/ai/agent/orchestrator";
@@ -111,6 +112,11 @@ export async function POST(req: NextRequest) {
     const access = await checkAIFeatureAccess(supabase, user.id, "assistant_chat");
     if (!access.allowed) {
       return access.errorResponse;
+    }
+
+    const rateLimit = await checkAIRateLimit(supabase, "assistant_chat");
+    if (!rateLimit.allowed) {
+      return rateLimit.errorResponse;
     }
 
     const creditCheck = await preCheckAICredits(supabase, user.id);

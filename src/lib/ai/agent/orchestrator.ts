@@ -67,6 +67,84 @@ function normalizeObjectArgs(raw: unknown): Record<string, unknown> {
   return {};
 }
 
+function collectKnownIdsFromTools(
+  executedToolsLog: ExecutedToolEntry[],
+  messages: AgentChatMessage[],
+): Set<string> {
+  const knownIds = new Set<string>();
+  const uuidRegex =
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
+  const addFromText = (raw: string) => {
+    const matches = raw.match(uuidRegex);
+    if (!matches) return;
+    for (const id of matches) {
+      knownIds.add(id.toLowerCase());
+    }
+  };
+
+  for (const entry of executedToolsLog) {
+    try {
+      addFromText(JSON.stringify(entry.result ?? ""));
+    } catch {
+      void 0;
+    }
+  }
+
+  for (const msg of messages.slice(-6)) {
+    if (!Array.isArray(msg.tool_calls)) continue;
+    try {
+      addFromText(JSON.stringify(msg.tool_calls));
+    } catch {
+      void 0;
+    }
+  }
+
+  return knownIds;
+}
+
+function findUnverifiedItemIds(
+  text: string,
+  executedToolsLog: ExecutedToolEntry[],
+  messages: AgentChatMessage[],
+): string[] {
+  const blockRegex = /```items\s*([\s\S]*?)```/gi;
+  const blocks = Array.from(text.matchAll(blockRegex));
+  if (blocks.length === 0) return [];
+
+  const knownIds = collectKnownIdsFromTools(executedToolsLog, messages);
+  const unverified: string[] = [];
+
+  for (const match of blocks) {
+    const rawJson = match[1]?.trim();
+    if (!rawJson) continue;
+    try {
+      const parsed = JSON.parse(rawJson) as unknown;
+      if (!Array.isArray(parsed)) continue;
+      for (const entry of parsed) {
+        if (typeof entry !== "object" || entry === null) continue;
+        const obj = entry as Record<string, unknown>;
+        const id = typeof obj.id === "string" ? obj.id.trim().toLowerCase() : "";
+        const listId =
+          typeof obj.list_id === "string"
+            ? obj.list_id.trim().toLowerCase()
+            : typeof obj.listId === "string"
+              ? obj.listId.trim().toLowerCase()
+              : "";
+        if (id && !knownIds.has(id)) unverified.push(id);
+        if (listId && !knownIds.has(listId)) unverified.push(listId);
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return unverified;
+}
+
+const HALLUCINATION_RETRY_PROMPT =
+  "SYSTEM CHECK FAILED: Your previous draft contained ```items``` IDs that were not returned by any real tool call. Do NOT invent IDs or titles. Call the appropriate read tool (e.g. search_tasks, get_lists, get_folders) right now to fetch real data from the database, then answer using only verbatim IDs from the tool output.";
+
 export class AIAgentOrchestrator {
   private geminiClient: GoogleGenAI | null = null;
   private deepseekClient: OpenAI | null = null;
@@ -255,6 +333,7 @@ export class AIAgentOrchestrator {
 
     let remainingSteps = DEFAULT_MAX_REACT_STEPS;
     let finalAssistantText = "";
+    let didRetryVerification = false;
 
     while (remainingSteps > 0) {
       remainingSteps -= 1;
@@ -280,7 +359,26 @@ export class AIAgentOrchestrator {
 
       const functionCalls = response.functionCalls;
       if (!functionCalls || functionCalls.length === 0) {
-        finalAssistantText = response.text || "";
+        const candidateText = response.text || "";
+        const unverifiedIds = findUnverifiedItemIds(
+          candidateText,
+          executedToolsLog,
+          messages,
+        );
+        if (
+          unverifiedIds.length > 0 &&
+          !didRetryVerification &&
+          remainingSteps > 0
+        ) {
+          didRetryVerification = true;
+          contents.push({ role: "model", parts: [{ text: candidateText }] });
+          contents.push({
+            role: "user",
+            parts: [{ text: HALLUCINATION_RETRY_PROMPT }],
+          });
+          continue;
+        }
+        finalAssistantText = candidateText;
         break;
       }
 
@@ -461,6 +559,7 @@ export class AIAgentOrchestrator {
 
     let remainingSteps = DEFAULT_MAX_REACT_STEPS;
     let finalAssistantText = "";
+    let didRetryDeepSeekVerification = false;
 
     while (remainingSteps > 0) {
       remainingSteps -= 1;
@@ -485,7 +584,26 @@ export class AIAgentOrchestrator {
 
       const assistantMsg = choice.message;
       if (!assistantMsg.tool_calls || assistantMsg.tool_calls.length === 0) {
-        finalAssistantText = assistantMsg.content || "";
+        const candidateText = assistantMsg.content || "";
+        const unverifiedIds = findUnverifiedItemIds(
+          candidateText,
+          executedToolsLog,
+          messages,
+        );
+        if (
+          unverifiedIds.length > 0 &&
+          !didRetryDeepSeekVerification &&
+          remainingSteps > 0
+        ) {
+          didRetryDeepSeekVerification = true;
+          openAIMessages.push({ role: "assistant", content: candidateText });
+          openAIMessages.push({
+            role: "system",
+            content: HALLUCINATION_RETRY_PROMPT,
+          });
+          continue;
+        }
+        finalAssistantText = candidateText;
         break;
       }
 

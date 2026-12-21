@@ -10,6 +10,16 @@
   "actionCancelled": "Understood, the operation was cancelled without making changes.",
   "actionError": "Error confirming the action.",
   "sendError": "Error processing request with assistant.",
+  "errors": {
+    "RATE_LIMIT_EXCEEDED": "You sent too many messages in a row. Please wait a moment and try again.",
+    "INVALID_INPUT": "The message is invalid or exceeds the maximum length (4000 characters).",
+    "AI_LIMIT_EXCEEDED": "You have reached your AI credit limit.",
+    "TIER_INSUFFICIENT": "Your current plan does not include the AI assistant.",
+    "AI_SERVICE_UNAVAILABLE": "The AI service is currently unavailable.",
+    "AI_PROVIDER_UNAVAILABLE": "The AI provider is temporarily unavailable.",
+    "UNAUTHORIZED": "Your session expired. Please sign in again.",
+    "UNKNOWN_ERROR": "Error processing request with assistant."
+  },
   "welcomeTitle": "Hello! I'm your Alino assistant",
   "welcomeDesc": "I can help you organize tasks, create lists, check your productivity, and manage your workspace.",
   "thinking": "Typing...",

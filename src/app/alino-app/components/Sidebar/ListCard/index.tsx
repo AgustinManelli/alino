@@ -31,6 +31,7 @@ import { CounterAnimation } from "@/components/ui/CounterAnimation";
 import { SidebarTooltip } from "@/components/ui/SidebarTooltip";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
+import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
 
 import { ListsType } from "@/lib/schemas/app.types";
 
@@ -91,6 +92,9 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
   );
 
   const isMobile = usePlatformInfoStore((state) => state.isMobile);
+  const isFocused = useFocusHighlightStore(
+    (s) => s.target?.kind === "list" && s.target.id === list.list_id,
+  );
   const openConfirmationModal = useModalStore((s) => s.open);
   const sidebarCollapsed = useUserPreferencesStore((state) => state.sidebarCollapsed);
   const setNavbarStatus = useSidebarStateStore(
@@ -356,7 +360,8 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
 
       <div {...attributes} {...listeners} ref={divRef}>
         <Link
-          className={`${styles.container}${isSelectionMode ? " " + styles.selectionMode : ""}`}
+          data-list-id={list.list_id}
+          className={`${styles.container}${isSelectionMode ? " " + styles.selectionMode : ""}${isFocused ? " alino-entity-focused" : ""}`}
           data-in-folder={inFolder || !!list.folder}
           href={isSelectionMode || isNameChange || isDragging ? "#" : `/alino-app/${list.list_id}`}
           onClick={(e) => {

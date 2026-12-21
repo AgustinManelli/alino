@@ -10,6 +10,16 @@
   "actionCancelled": "Entendido, la operación ha sido cancelada sin realizar cambios.",
   "actionError": "Error al confirmar la acción.",
   "sendError": "Error al procesar la solicitud con el asistente.",
+  "errors": {
+    "RATE_LIMIT_EXCEEDED": "Enviaste demasiados mensajes seguidos. Esperá un momento antes de volver a intentar.",
+    "INVALID_INPUT": "El mensaje no es válido o supera el máximo permitido (4000 caracteres).",
+    "AI_LIMIT_EXCEEDED": "Alcanzaste tu límite de créditos de IA.",
+    "TIER_INSUFFICIENT": "Tu plan actual no incluye el asistente de IA.",
+    "AI_SERVICE_UNAVAILABLE": "El servicio de IA no está disponible en este momento.",
+    "AI_PROVIDER_UNAVAILABLE": "El proveedor de IA no está disponible temporalmente.",
+    "UNAUTHORIZED": "Tu sesión expiró. Volvé a iniciar sesión.",
+    "UNKNOWN_ERROR": "Error al procesar la solicitud con el asistente."
+  },
   "welcomeTitle": "¡Hola! Soy tu asistente de Alino",
   "welcomeDesc": "Puedo ayudarte a organizar tus tareas, crear listas, revisar tu productividad y gestionar tu espacio de trabajo.",
   "thinking": "Escribiendo...",

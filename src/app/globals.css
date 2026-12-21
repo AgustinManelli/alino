@@ -63,6 +63,10 @@ body.dragging-grid {
     inset 0 -40px 30px -8px rgba(194, 102, 255, 0.25),
     inset 0 6px 6px -2px rgba(60, 34, 102, 0.075),
     inset 0 -80px 60px -30px rgb(106, 20, 204, 0.5);
+  --shadow-floating:
+    rgba(12, 20, 66, 0.06) 0px 6px 16px,
+    rgba(12, 20, 66, 0.16) 0px 24px 64px,
+    rgba(12, 20, 66, 0.08) 0px 0px 0px 1px;
 
   /* ------------------------ */
   --alino-primary-color: #87189d;
@@ -98,6 +102,10 @@ body.dragging-grid {
   --icon-colorv2: #fff;
   --icon-color-inside: #1c1c1c;
   --placeholder-text-color: rgb(142, 142, 142);
+  --shadow-floating:
+    rgba(0, 0, 0, 0.28) 0px 8px 20px,
+    rgba(0, 0, 0, 0.45) 0px 28px 72px,
+    rgba(255, 255, 255, 0.06) 0px 0px 0px 1px;
   --skeleton: rgb(44, 47, 53);
   --safe-area-inset-top: env(safe-area-inset-top, 0px);
   --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
@@ -181,4 +189,26 @@ em-emoji .emoji-mart-emoji>span {
   justify-content: center !important;
   line-height: 1 !important;
   text-align: center !important;
+}
+
+@keyframes alinoFocusPulse {
+  0% {
+    outline-color: var(--alino-secondary-color);
+    background-color: var(--background-over-container-hover);
+  }
+  50% {
+    outline-color: rgba(106, 195, 255, 0.35);
+    background-color: var(--background-over-container);
+  }
+  100% {
+    outline-color: var(--alino-secondary-color);
+    background-color: var(--background-over-container-hover);
+  }
+}
+
+.alino-entity-focused {
+  outline: 2px solid var(--alino-secondary-color) !important;
+  outline-offset: 2px;
+  border-radius: 10px;
+  animation: alinoFocusPulse 1.1s ease-in-out infinite;
 }

@@ -41,7 +41,7 @@ function summarizeToolCalls(toolCalls: unknown): string | null {
     entries.push(label ? `${toolName}("${label}")` : toolName);
   }
 
-  return entries.length > 0 ? `[actions: ${entries.join(", ")}]` : null;
+  return entries.length > 0 ? `<!-- tool_history: ${entries.join(", ")} -->` : null;
 }
 
 function clampText(text: string, maxChars: number): string {

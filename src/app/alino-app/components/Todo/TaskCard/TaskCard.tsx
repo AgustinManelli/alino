@@ -14,6 +14,7 @@ import { useUpdateTaskCompleted } from "@/hooks/todo/tasks/useUpdateTaskComplete
 import { useUpdateTaskName } from "@/hooks/todo/tasks/useUpdateTaskName";
 import { useModalStore } from "@/store/useModalStore";
 import { useDashboardStore } from "@/store/useDashboardStore";
+import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
 import type { TaskType } from "@/lib/schemas/app.types";
 import Link from "next/link";
 
@@ -105,6 +106,9 @@ export const TaskCardStatic = memo(
     const taskSort = useTodoDataStore((state) => state.taskSort);
     const animations = useUserPreferencesStore((state) => state.animations);
     const openSplitModal = useModalStore((s) => s.open);
+    const isFocused = useFocusHighlightStore(
+      (s) => s.target?.kind === "task" && s.target.id === task.task_id,
+    );
 
     const cardRef = useRef<HTMLDivElement>(null);
     const textRef = useRef<HTMLElement>(null);
@@ -315,7 +319,8 @@ export const TaskCardStatic = memo(
             />
           ) : (
             <div
-              className={styles.cardContainer}
+              data-task-id={task.task_id}
+              className={`${styles.cardContainer}${isFocused ? " alino-entity-focused" : ""}`}
               ref={cardRef as React.Ref<HTMLDivElement>}
               style={{
                 backgroundColor: isWidget

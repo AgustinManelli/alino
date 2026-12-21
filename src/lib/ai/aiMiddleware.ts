@@ -104,6 +104,63 @@ export async function checkAIFeatureAccess(
   };
 }
 
+export async function checkAIRateLimit(
+  supabase: SupabaseClient,
+  endpoint: string,
+): Promise<{ allowed: true } | { allowed: false; errorResponse: NextResponse }> {
+  const { data, error } = await supabase.rpc("check_ai_rate_limit", {
+    p_endpoint: endpoint,
+  });
+
+  if (error || !data || typeof data !== "object") {
+    console.error("[checkAIRateLimit] RPC error:", error);
+    return {
+      allowed: false,
+      errorResponse: NextResponse.json(
+        { code: "AI_SERVICE_UNAVAILABLE", error: "AI_SERVICE_UNAVAILABLE" },
+        { status: 503 },
+      ),
+    };
+  }
+
+  const payload = data as {
+    allowed?: boolean;
+    code?: string;
+    retry_after_seconds?: number;
+    limit?: number;
+  };
+
+  if (payload.allowed !== true) {
+    const code = payload.code || "RATE_LIMIT_EXCEEDED";
+    const retryAfter =
+      typeof payload.retry_after_seconds === "number" &&
+      payload.retry_after_seconds > 0
+        ? payload.retry_after_seconds
+        : 60;
+
+    return {
+      allowed: false,
+      errorResponse: NextResponse.json(
+        {
+          code,
+          error: code,
+          retryAfterSeconds: retryAfter,
+          limit: payload.limit,
+        },
+        {
+          status: code === "UNAUTHORIZED" ? 401 : 429,
+          headers:
+            code === "UNAUTHORIZED"
+              ? undefined
+              : { "Retry-After": String(retryAfter) },
+        },
+      ),
+    };
+  }
+
+  return { allowed: true };
+}
+
 export function handleAIError(err: unknown): NextResponse {
   console.error("[AI Route] Error:", err);
   const message = err instanceof Error ? err.message : "UNKNOWN_ERROR";

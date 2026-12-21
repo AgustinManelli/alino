@@ -59,6 +59,8 @@ interface ApiMessageItem {
   created_at?: string;
 }
 
+const MAX_MESSAGE_LENGTH = 4000;
+const CHAR_WARNING_THRESHOLD = 3500;
 const CHAT_PREFS_STORAGE_KEY = "alino_ai_chat_prefs";
 const DEFAULT_CHAT_PREFS: AssistantChatPreferences = {
   proactiveTips: true,
@@ -154,6 +156,7 @@ export const AIAssistantChat = () => {
   );
 
   const isPrependingRef = useRef(false);
+  const isSendingRef = useRef(false);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -195,8 +198,19 @@ export const AIAssistantChat = () => {
     if (isOpen) {
       scrollToBottom(false);
       setTimeout(() => inputRef.current?.focus(), 150);
+    } else {
+      setIsDrawerOpen(false);
     }
   }, [isOpen, scrollToBottom]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const nextHeight = Math.min(el.scrollHeight, 140);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > 140 ? "auto" : "hidden";
+  }, [inputValue, isOpen]);
 
   useEffect(() => {
     if (isPrependingRef.current) return;
@@ -337,13 +351,41 @@ export const AIAssistantChat = () => {
     }
   };
 
+  const resolveApiErrorMessage = useCallback(
+    (data: { code?: unknown; error?: unknown } | null, fallbackKey: string) => {
+      const code =
+        typeof data?.code === "string"
+          ? data.code
+          : typeof data?.error === "string"
+            ? data.error
+            : null;
+      if (code && /^[A-Z0-9_]+$/.test(code)) {
+        return t(`errors.${code}`, { defaultValue: t(fallbackKey) });
+      }
+      if (typeof data?.error === "string" && data.error.trim()) {
+        return data.error;
+      }
+      return t(fallbackKey);
+    },
+    [t],
+  );
+
   const handleSendMessage = async (textToSend?: string) => {
-    const text = (textToSend ?? inputValue).trim();
-    if (!text || loading) return;
+    const rawText = (textToSend ?? inputValue).trim();
+    if (!rawText || loading || isSendingRef.current) return;
+
+    if (rawText.length > MAX_MESSAGE_LENGTH) {
+      customToast.warning(t("errors.INVALID_INPUT"));
+      return;
+    }
+
+    isSendingRef.current = true;
+    const text = rawText;
+    const tempUserId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
     const now = new Date();
     const userMsg: ChatMessage = {
-      id: Math.random().toString(),
+      id: tempUserId,
       role: "user",
       content: text,
       timestamp: now.toLocaleTimeString([], {
@@ -371,10 +413,10 @@ export const AIAssistantChat = () => {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        throw new Error(data.error || t("sendError"));
+        throw new Error(resolveApiErrorMessage(data, "sendError"));
       }
 
       if (data.conversationId) {
@@ -414,16 +456,20 @@ export const AIAssistantChat = () => {
         router.refresh();
       }
     } catch (err: unknown) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempUserId));
+      setInputValue((prev) => (prev.trim() ? prev : text));
       const msg = err instanceof Error ? err.message : t("sendError");
       customToast.error(msg);
     } finally {
+      isSendingRef.current = false;
       setLoading(false);
     }
   };
 
   const handleConfirmAction = async () => {
-    if (!pendingConfirmation || loading) return;
+    if (!pendingConfirmation || loading || isSendingRef.current) return;
 
+    isSendingRef.current = true;
     setLoading(true);
     const actionToConfirm = pendingConfirmation;
     setPendingConfirmation(null);
@@ -441,9 +487,9 @@ export const AIAssistantChat = () => {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(data.error || t("actionError"));
+        throw new Error(resolveApiErrorMessage(data, "actionError"));
       }
 
       const assistantMsg: ChatMessage = {
@@ -480,6 +526,7 @@ export const AIAssistantChat = () => {
       const msg = err instanceof Error ? err.message : t("actionError");
       customToast.error(msg);
     } finally {
+      isSendingRef.current = false;
       setLoading(false);
     }
   };
@@ -779,8 +826,16 @@ export const AIAssistantChat = () => {
                   placeholder={t("inputPlaceholder")}
                   className={styles.chatInput}
                   rows={1}
+                  maxLength={MAX_MESSAGE_LENGTH}
                   disabled={loading}
                 />
+                {inputValue.length >= CHAR_WARNING_THRESHOLD && (
+                  <span
+                    className={`${styles.charCounter}${inputValue.length >= MAX_MESSAGE_LENGTH ? " " + styles.charCounterLimit : ""}`}
+                  >
+                    {inputValue.length}/{MAX_MESSAGE_LENGTH}
+                  </span>
+                )}
                 <button
                   className={styles.sendButton}
                   onClick={() => handleSendMessage()}

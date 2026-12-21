@@ -25,6 +25,7 @@ import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
+import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
 
 import { ListCard } from "../ListCard";
 import { ConfigMenu } from "@/components/ui/ConfigMenu";
@@ -99,6 +100,18 @@ export const SortableFolder = memo(function SortableFolder({
       [folder.folder_id],
     ),
   );
+
+  const isFocused = useFocusHighlightStore(
+    (s) => s.target?.kind === "folder" && s.target.id === folder.folder_id,
+  );
+  const expandFolderId = useFocusHighlightStore((s) => s.expandFolderId);
+  const expandNonce = useFocusHighlightStore((s) => s.expandNonce);
+
+  useEffect(() => {
+    if (expandFolderId === folder.folder_id && expandNonce > 0) {
+      setOpen(true);
+    }
+  }, [expandFolderId, expandNonce, folder.folder_id]);
 
   const listsCount = useMemo(() => {
     if (lists) return lists.length;
@@ -436,8 +449,9 @@ export const SortableFolder = memo(function SortableFolder({
   const folderContent = (
     <div
       ref={setSortableNodeRef}
+      data-folder-id={folder.folder_id}
       data-folder-container="true"
-      className={styles.folderContainer}
+      className={`${styles.folderContainer}${isFocused ? " alino-entity-focused" : ""}`}
       style={dynamicStyle}
       data-open={open}
     >

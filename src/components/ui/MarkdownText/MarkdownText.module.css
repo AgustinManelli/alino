@@ -1,5 +1,9 @@
-/* Contenedor principal del markdown */
 .markdownContent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--text);
@@ -7,11 +11,9 @@
   overflow-wrap: break-word;
 }
 
-/* Encabezados */
 .taskHeadingH1 {
   font-size: 18px;
   font-weight: 600;
-  margin: 8px 0 4px 0;
   line-height: 1.3;
   color: var(--text);
 }
@@ -19,7 +21,6 @@
 .taskHeadingH2 {
   font-size: 16px;
   font-weight: 600;
-  margin: 6px 0 3px 0;
   line-height: 1.3;
   color: var(--text);
 }
@@ -27,7 +28,6 @@
 .taskHeadingH3 {
   font-size: 15px;
   font-weight: 600;
-  margin: 5px 0 2px 0;
   line-height: 1.3;
   color: var(--text);
 }
@@ -37,28 +37,16 @@
 .taskHeadingH6 {
   font-size: 14px;
   font-weight: 600;
-  margin: 4px 0 2px 0;
   line-height: 1.3;
   color: var(--text);
 }
 
-/* Párrafos */
 .taskParagraph {
-  margin: 4px 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--text);
 }
 
-.taskParagraph:first-child {
-  margin-top: 0;
-}
-
-.taskParagraph:last-child {
-  margin-bottom: 0;
-}
-
-/* Texto con formato */
 .taskBold {
   font-weight: 600;
   color: var(--text);
@@ -69,85 +57,254 @@
   color: var(--text);
 }
 
-/* Código */
 .taskInlineCode {
-  background-color: var(--background-secondary);
-  color: var(--text-secondary);
-  padding: 2px 4px;
-  border-radius: 3px;
+  background-color: var(--background-over-container);
+  color: var(--text);
+  padding: 2px 6px;
+  border-radius: 5px;
   font-family: "Consolas", "Monaco", "Courier New", monospace;
-  font-size: 13px;
-  border: 1px solid var(--border-light);
+  font-size: 12px;
+  border: 1px solid var(--border-container-color);
+  overflow-wrap: anywhere;
 }
 
 .taskCodeBlock {
-  background-color: var(--background-secondary);
-  color: var(--text-secondary);
-  padding: 2px 4px;
-  border-radius: 3px;
-  font-family: "Consolas", "Monaco", "Courier New", monospace;
-  font-size: 13px;
-  border: 1px solid var(--border-light);
-  display: inline-block;
-}
-
-.taskPreBlock {
-  background-color: var(--background-secondary);
-  color: var(--text-secondary);
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-family: "Consolas", "Monaco", "Courier New", monospace;
-  font-size: 13px;
-  border: 1px solid var(--border-light);
-  margin: 8px 0;
+  display: block;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  background-color: var(--background-over-container);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-family: "Consolas", "Monaco", "Courier New", monospace;
+  font-size: 12px;
   line-height: 1.4;
+  border: 1px solid var(--border-container-color);
 }
 
-/* Listas */
+.taskPreWrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.entityList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.entityCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-container-color);
+  background-color: var(--background-container);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.entityCard:hover {
+  border-color: var(--alino-secondary-color);
+  background-color: var(--background-over-container);
+}
+
+.entityCard:active {
+  transform: scale(0.985);
+}
+
+.entityIconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-color: var(--background-over-container);
+  color: var(--alino-secondary-color);
+}
+
+.entityIconDone {
+  color: var(--text-not-available);
+}
+
+.entityIcon {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.entityBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.entityTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.entityTitleDone {
+  text-decoration: line-through;
+  color: var(--text-not-available);
+}
+
+.entitySubRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.entitySubtitle {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--placeholder-text-color);
+  overflow-wrap: anywhere;
+}
+
+.entityMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--placeholder-text-color);
+  white-space: nowrap;
+}
+
+.entityMetaIcon {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.entityChevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke: var(--text-not-available);
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  transition: stroke 0.16s ease, transform 0.16s ease;
+}
+
+.entityCard:hover .entityChevron {
+  stroke: var(--alino-secondary-color);
+  transform: translateX(2px) rotate(-90deg);
+}
+
+.stackedTable {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stackedTableRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-container-color);
+  background-color: var(--background-container);
+  min-width: 0;
+}
+
+.stackedTablePrimary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.stackedTableField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.stackedTableLabel {
+  font-weight: 500;
+  color: var(--placeholder-text-color);
+}
+
+.stackedTableValue {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
 .taskUnorderedList,
 .taskOrderedList {
-  margin: 6px 0;
-  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 18px;
 }
 
 .taskListItem {
-  margin: 2px 0;
   font-size: 14px;
   line-height: 1.4;
   color: var(--text);
 }
 
-/* Enlaces */
 .taskLink {
-  color: var(--accent-color, #007acc);
+  color: var(--alino-secondary-color);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-bottom-color 0.2s ease;
 }
 
 .taskLink:hover {
-  border-bottom-color: var(--accent-color, #007acc);
+  border-bottom-color: var(--alino-secondary-color);
 }
 
-/* Citas */
 .taskBlockquote {
-  margin: 8px 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--accent-color, #007acc);
-  background-color: var(--background-secondary);
+  border-left: 3px solid var(--alino-secondary-color);
+  background-color: var(--background-over-container);
   font-style: italic;
-  color: var(--text-secondary);
-  border-radius: 0 4px 4px 0;
+  color: var(--placeholder-text-color);
+  border-radius: 0 10px 10px 0;
 }
 
-/* Separadores */
 .taskHorizontalRule {
-  margin: 12px 0;
   border: none;
   height: 1px;
-  background-color: var(--border-light);
-  opacity: 0.5;
+  background-color: var(--border-container-color);
 }
 
 .taskTableContainer {
@@ -195,16 +352,13 @@
   background-color: var(--background-over-container);
 }
 
-/* Imágenes */
 .taskImage {
   max-width: 100%;
   height: auto;
-  border-radius: 4px;
-  margin: 8px 0;
-  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  border: 1px solid var(--border-container-color);
 }
 
-/* Responsivo */
 @media (max-width: 480px) {
   .markdownContent {
     font-size: 13px;
@@ -227,12 +381,7 @@
     padding-left: 16px;
   }
 
-  .taskTable {
-    font-size: 12px;
-  }
-
-  .taskTableHeader,
-  .taskTableCell {
-    padding: 4px 6px;
+  .entityCard {
+    padding: 9px 10px;
   }
 }

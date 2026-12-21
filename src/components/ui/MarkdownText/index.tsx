@@ -1,6 +1,17 @@
+"use client";
+
 import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
+import { useEntityNavigator } from "@/hooks/useEntityNavigator";
+import {
+  ArrowThin,
+  Calendar,
+  Check,
+  FolderClosed,
+  ListIcon,
+  Note,
+} from "@/components/ui/icons/icons";
 import styles from "./MarkdownText.module.css";
 
 interface Props {
@@ -10,6 +21,17 @@ interface Props {
 interface StructuredTableData {
   columns: string[];
   rows: Array<Array<string | number | boolean | null>>;
+}
+
+interface StructuredEntityItem {
+  kind: "task" | "list" | "folder";
+  id: string;
+  title: string;
+  subtitle?: string | null;
+  meta?: string | null;
+  listId?: string | null;
+  folderId?: string | null;
+  completed?: boolean | null;
 }
 
 function parseStructuredTable(raw: string): StructuredTableData | null {
@@ -43,7 +65,105 @@ function parseStructuredTable(raw: string): StructuredTableData | null {
   }
 }
 
+function parseItemsBlock(raw: string): StructuredEntityItem[] | null {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return null;
+    const items: StructuredEntityItem[] = [];
+
+    for (const entry of parsed) {
+      if (typeof entry !== "object" || entry === null) continue;
+      const obj = entry as Record<string, unknown>;
+      const kind = obj.kind;
+      const id = typeof obj.id === "string" ? obj.id.trim() : "";
+      const title = typeof obj.title === "string" ? obj.title.trim() : "";
+
+      if (
+        (kind !== "task" && kind !== "list" && kind !== "folder") ||
+        !id ||
+        !title
+      ) {
+        continue;
+      }
+
+      items.push({
+        kind,
+        id,
+        title,
+        subtitle:
+          typeof obj.subtitle === "string" && obj.subtitle.trim()
+            ? obj.subtitle.trim()
+            : null,
+        meta:
+          typeof obj.meta === "string" && obj.meta.trim()
+            ? obj.meta.trim()
+            : null,
+        listId:
+          typeof obj.listId === "string" && obj.listId.trim()
+            ? obj.listId.trim()
+            : typeof obj.list_id === "string" && obj.list_id.trim()
+              ? obj.list_id.trim()
+              : null,
+        folderId:
+          typeof obj.folderId === "string" && obj.folderId.trim()
+            ? obj.folderId.trim()
+            : typeof obj.folder_id === "string" && obj.folder_id.trim()
+              ? obj.folder_id.trim()
+              : null,
+        completed:
+          typeof obj.completed === "boolean" || obj.completed === null
+            ? obj.completed
+            : undefined,
+      });
+    }
+
+    return items.length > 0 ? items : null;
+  } catch {
+    return null;
+  }
+}
+
+function EntityIcon({ item }: { item: StructuredEntityItem }) {
+  if (item.kind === "folder") {
+    return (
+      <span className={styles.entityIconBox}>
+        <FolderClosed className={styles.entityIcon} />
+      </span>
+    );
+  }
+  if (item.kind === "list") {
+    return (
+      <span className={styles.entityIconBox}>
+        <ListIcon
+          style={{
+            width: 15,
+            height: 15,
+            stroke: "currentColor",
+            strokeWidth: 2,
+          }}
+        />
+      </span>
+    );
+  }
+  if (item.completed === null) {
+    return (
+      <span className={styles.entityIconBox}>
+        <Note className={styles.entityIcon} />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`${styles.entityIconBox} ${item.completed ? styles.entityIconDone : ""}`}
+    >
+      <Check className={styles.entityIcon} />
+    </span>
+  );
+}
+
 export const MarkdownText = ({ content }: Props) => {
+  const navigateToEntity = useEntityNavigator();
+
   const markdownComponents = useMemo(
     (): Components => ({
       h1: ({ children }) => (
@@ -73,37 +193,99 @@ export const MarkdownText = ({ content }: Props) => {
       em: ({ children }) => <em className={styles.taskItalic}>{children}</em>,
 
       code: ({ children, inline, className }) => {
-        if (!inline && className === "language-table") {
-          const tableData = parseStructuredTable(String(children).trim());
-          if (tableData) {
+        if (!inline && className === "language-items") {
+          const items = parseItemsBlock(String(children).trim());
+          if (items) {
             return (
-              <div className={styles.taskTableContainer}>
-                <table className={styles.taskTable}>
-                  <thead className={styles.taskTableHead}>
-                    <tr className={styles.taskTableRow}>
-                      {tableData.columns.map((col, idx) => (
-                        <th key={idx} className={styles.taskTableHeader}>
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className={styles.taskTableBody}>
-                    {tableData.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className={styles.taskTableRow}>
-                        {tableData.columns.map((_, cIdx) => (
-                          <td key={cIdx} className={styles.taskTableCell}>
-                            {row[cIdx] ?? ""}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className={styles.entityList}>
+                {items.map((item) => (
+                  <button
+                    key={`${item.kind}-${item.id}`}
+                    type="button"
+                    className={styles.entityCard}
+                    onClick={() =>
+                      navigateToEntity({
+                        kind: item.kind,
+                        id: item.id,
+                        listId: item.listId,
+                        folderId: item.folderId,
+                      })
+                    }
+                  >
+                    <EntityIcon item={item} />
+                    <span className={styles.entityBody}>
+                      <span
+                        className={`${styles.entityTitle} ${item.completed === true ? styles.entityTitleDone : ""}`}
+                      >
+                        {item.title}
+                      </span>
+                      {(item.subtitle || item.meta) && (
+                        <span className={styles.entitySubRow}>
+                          {item.subtitle && (
+                            <span className={styles.entitySubtitle}>
+                              {item.subtitle}
+                            </span>
+                          )}
+                          {item.meta && (
+                            <span className={styles.entityMeta}>
+                              <Calendar className={styles.entityMetaIcon} />
+                              {item.meta}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </span>
+                    <ArrowThin className={styles.entityChevron} />
+                  </button>
+                ))}
               </div>
             );
           }
         }
+
+        if (!inline && className === "language-table") {
+          const tableData = parseStructuredTable(String(children).trim());
+          if (tableData) {
+            return (
+              <div className={styles.stackedTable}>
+                {tableData.rows.map((row, rIdx) => (
+                  <div key={rIdx} className={styles.stackedTableRow}>
+                    {tableData.columns.map((col, cIdx) => {
+                      const cellValue = row[cIdx];
+                      if (
+                        cellValue === null ||
+                        cellValue === undefined ||
+                        String(cellValue).trim() === ""
+                      ) {
+                        return null;
+                      }
+                      return (
+                        <div
+                          key={cIdx}
+                          className={
+                            cIdx === 0
+                              ? styles.stackedTablePrimary
+                              : styles.stackedTableField
+                          }
+                        >
+                          {cIdx > 0 && (
+                            <span className={styles.stackedTableLabel}>
+                              {col}
+                            </span>
+                          )}
+                          <span className={styles.stackedTableValue}>
+                            {String(cellValue)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            );
+          }
+        }
+
         return (
           <code className={inline ? styles.taskInlineCode : styles.taskCodeBlock}>
             {children}
@@ -111,7 +293,7 @@ export const MarkdownText = ({ content }: Props) => {
         );
       },
       pre: ({ children }) => (
-        <pre className={styles.taskPreBlock}>{children}</pre>
+        <div className={styles.taskPreWrapper}>{children}</div>
       ),
 
       ul: ({ children }) => (
@@ -169,16 +351,27 @@ export const MarkdownText = ({ content }: Props) => {
         <img src={src} alt={alt} className={styles.taskImage} loading="lazy" />
       ),
     }),
-    [],
+    [navigateToEntity],
+  );
+
+  const sanitizedContent = useMemo(
+    () =>
+      content
+        .replace(/\n?\s*\[actions:\s*[^\]]*\]/gi, "")
+        .replace(/\n?\s*<!--\s*tool_history:\s*.*?-->/gi, "")
+        .trim(),
+    [content],
   );
 
   return (
-    <ReactMarkdown
-      components={markdownComponents}
-      skipHtml={true}
-      linkTarget="_blank"
-    >
-      {content}
-    </ReactMarkdown>
+    <div className={styles.markdownContent}>
+      <ReactMarkdown
+        components={markdownComponents}
+        skipHtml={true}
+        linkTarget="_blank"
+      >
+        {sanitizedContent}
+      </ReactMarkdown>
+    </div>
   );
 };
