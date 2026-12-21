@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { LevelBadge } from "@/config/levelBadges";
 import { AchievementIllustration } from "@/config/achievementIcons";
-import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
+import { AlinoCoinIcon } from "@/components/ui/AlinoCoinsIcon";
 import styles from "./UpcomingAchievements.module.css";
 
 export const UpcomingAchievementsPreview = (_props?: unknown) => {

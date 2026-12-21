@@ -47,11 +47,19 @@ export type ModalEntry =
 
 
 export type ModalType = ModalEntry["type"];
+export type ModalStackEntry = ModalEntry & { id: string };
+
+let nextModalId = 0;
+
+function createModalId(type: ModalType): string {
+  nextModalId += 1;
+  return `${type}-${nextModalId}`;
+}
 
 interface ModalStore {
-  stack: ModalEntry[];
+  stack: ModalStackEntry[];
   open: (entry: ModalEntry) => void;
-  close: () => void;
+  close: (id?: string) => void;
   closeByType: (type: ModalType) => void;
   closeAll: () => void;
 }
@@ -59,9 +67,15 @@ interface ModalStore {
 export const useModalStore = create<ModalStore>((set) => ({
   stack: [],
   open: (entry) =>
-    set((state) => ({ stack: [...state.stack, entry] })),
-  close: () =>
-    set((state) => ({ stack: state.stack.slice(0, -1) })),
+    set((state) => ({
+      stack: [...state.stack, { ...entry, id: createModalId(entry.type) }],
+    })),
+  close: (id) =>
+    set((state) => ({
+      stack: id
+        ? state.stack.filter((entry) => entry.id !== id)
+        : state.stack.slice(0, -1),
+    })),
   closeByType: (type) =>
     set((state) => ({ stack: state.stack.filter((e) => e.type !== type) })),
   closeAll: () => set({ stack: [] }),

@@ -3,7 +3,7 @@
 import { useShallow } from "zustand/shallow";
 import { useTranslation } from "react-i18next";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useWidgetPreview } from "@/context/WidgetPreviewContext";
 
 import { SummaryPreview } from "./SummaryPreview";

@@ -1,65 +1,65 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedUser } from "@/lib/ai/aiMiddleware";
+import { z } from "zod";
+import {
+  checkAIFeatureAccess,
+  getAuthenticatedUser,
+} from "@/lib/ai/aiMiddleware";
 import { TaskSplitService } from "@/lib/ai/services/taskSplitService";
 
 export const maxDuration = 30;
+
+const SplitConfirmTaskSchema = z.object({
+  text: z.string().trim().min(1).max(500),
+  type: z.enum(["note", "check"]).optional().default("check"),
+  target_date: z.string().nullable().optional().default(null),
+});
+
+const SplitConfirmBodySchema = z.object({
+  tasks: z.array(SplitConfirmTaskSchema).min(1).max(50),
+  listId: z.string().min(1),
+  taskRank: z.string().nullable().optional().default(null),
+  prevTaskRank: z.string().nullable().optional().default(null),
+});
 
 export async function POST(req: NextRequest) {
   const auth = await getAuthenticatedUser();
   if (auth.errorResponse) return auth.errorResponse;
   const { user, supabase } = auth;
 
-  let body: Record<string, unknown>;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Cuerpo inválido." }, { status: 400 });
+  const access = await checkAIFeatureAccess(supabase, user.id, "task_split");
+  if (!access.allowed) {
+    return access.errorResponse;
   }
 
-  const { tasks: rawTasks, listId, taskRank, prevTaskRank } = body;
+  const rawBody = await req.json().catch(() => null);
+  const parsed = SplitConfirmBodySchema.safeParse(rawBody);
 
-  if (!listId || typeof listId !== "string") {
-    return NextResponse.json({ error: "listId es requerido." }, { status: 400 });
+  if (!parsed.success) {
+    return NextResponse.json(
+      { code: "INVALID_INPUT", error: "INVALID_INPUT" },
+      { status: 400 },
+    );
   }
 
-  if (!Array.isArray(rawTasks) || rawTasks.length === 0) {
-    return NextResponse.json({ error: "No hay subtareas para crear." }, { status: 400 });
-  }
-
-  const validTasks = rawTasks
-    .map((t: any) => ({
-      text: String(t.text || "").trim(),
-      type: (t.type === "note" ? "note" : "check") as "note" | "check",
-      target_date: typeof t.target_date === "string" ? t.target_date : null,
-    }))
-    .filter((t) => t.text.length > 0);
-
-  if (validTasks.length === 0) {
-    return NextResponse.json({ error: "No hay subtareas válidas." }, { status: 422 });
-  }
+  const { tasks, listId, taskRank, prevTaskRank } = parsed.data;
 
   try {
     const service = new TaskSplitService();
     const insertedTasks = await service.confirm(
-      validTasks,
+      tasks,
       listId,
-      typeof taskRank === "string" ? taskRank : null,
-      typeof prevTaskRank === "string" ? prevTaskRank : null,
+      taskRank,
+      prevTaskRank,
       user,
-      supabase
+      supabase,
     );
 
     return NextResponse.json({ tasks: insertedTasks });
   } catch (err: unknown) {
     console.error("[split/confirm] Error:", err);
     return NextResponse.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Error al crear las subtareas. Intentá nuevamente.",
-      },
-      { status: 500 }
+      { code: "TASK_SPLIT_CONFIRM_FAILED", error: "TASK_SPLIT_CONFIRM_FAILED" },
+      { status: 500 },
     );
   }
 }

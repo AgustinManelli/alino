@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useLayoutEffect } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 import styles from "./manager.module.css";
 

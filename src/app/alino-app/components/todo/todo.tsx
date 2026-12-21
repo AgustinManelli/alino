@@ -7,7 +7,7 @@ import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useSidebarStateStore } from "@/store/useSidebarStateStore";
 import { useVerifyAndFetchList } from "@/hooks/todo/lists/useVerifyAndFetchList";
 import { isListDeleted } from "@/lib/offline/sidebarSync";
-import { Manager } from "./manager";
+import { Manager } from "./Manager";
 
 import styles from "./todo.module.css";
 

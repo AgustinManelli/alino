@@ -1,4 +1,4 @@
-import { HomeDashboard } from "./components/todo/HomeDashboard";
+import { HomeDashboard } from "./components/Todo/HomeDashboard";
 
 export default function HomePage() {
   return (

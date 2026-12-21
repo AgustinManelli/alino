@@ -16,7 +16,7 @@ const PremiumModal = dynamic(
   { ssr: false },
 );
 const ListInformation = dynamic(
-  () => import("@/app/alino-app/components/list-information"),
+  () => import("@/app/alino-app/components/ListInformation"),
   { ssr: false },
 );
 const MoveListModal = dynamic(
@@ -39,27 +39,27 @@ export const ModalRenderer = () => {
 
   return (
     <>
-      {stack.map((entry, i) => {
-        const onClose = () => close();
+      {stack.map((entry) => {
+        const onClose = () => close(entry.id);
 
         switch (entry.type) {
           case "confirmation":
             return (
-              <ConfirmationModal key={i} {...entry.props} onClose={onClose} />
+              <ConfirmationModal key={entry.id} {...entry.props} onClose={onClose} />
             );
 
           case "splitTask":
             return (
-              <SplitTaskModal key={i} {...entry.props} onClose={onClose} />
+              <SplitTaskModal key={entry.id} {...entry.props} onClose={onClose} />
             );
 
           case "premium":
-            return <PremiumModal key={i} onClose={onClose} />;
+            return <PremiumModal key={entry.id} onClose={onClose} />;
 
           case "listInformation":
             return (
               <ListInformation
-                key={i}
+                key={entry.id}
                 handleCloseConfig={onClose}
                 list={entry.props.list}
               />
@@ -68,7 +68,7 @@ export const ModalRenderer = () => {
           case "moveList":
             return (
               <MoveListModal
-                key={i}
+                key={entry.id}
                 list={entry.props.list}
                 onClose={onClose}
               />
@@ -77,7 +77,7 @@ export const ModalRenderer = () => {
           case "multiDeleteConfirm":
             return (
               <MultiDeleteConfirmModal
-                key={i}
+                key={entry.id}
                 {...entry.props}
                 onClose={onClose}
               />

@@ -2,20 +2,18 @@
 
 import { AnimatePresence, motion } from "motion/react";
 
-import { useUserDataStore } from "@/store/useUserDataStore";
 import { RealtimeProvider } from "@/components/providers/RealtimeProvider";
 import { useSidebarStateStore } from "@/store/useSidebarStateStore";
 import { useDeferredLoading } from "@/hooks/useDeferredLoading";
 
 import dynamic from "next/dynamic";
-import { ConfigSection } from "./components/config-section";
-import { Sidebar } from "./components/sidebar";
-import { NotificationsSection } from "./components/notifications";
-import { StreakSection } from "./components/streak-section";
-import { ShopSection } from "./components/shop-section";
-import { AchievementsSection } from "./components/achievements-section";
+import { ConfigSection } from "./components/ConfigSection";
+import { Sidebar } from "./components/Sidebar";
+import { NotificationsSection } from "./components/Notifications";
+import { StreakSection } from "./components/StreakSection";
+import { ShopSection } from "./components/ShopSection";
+import { AchievementsSection } from "./components/AchievementsSection";
 import { CompanionOverlayHost } from "./components/CompanionOverlayHost";
-import { hasAIFeatureAccess } from "@/lib/ai/permissions";
 import { useAchievementsStore } from "@/store/useAchievementsStore";
 
 import styles from "./AlinoAppLayout.module.css";
@@ -28,13 +26,13 @@ import { useOfflineSync } from "@/lib/offline/useOfflineSync";
 
 const AIAssistantChat = dynamic(
   () =>
-    import("./components/ai-assistant-chat").then((m) => m.AIAssistantChat),
+    import("./components/AIAssistantChat").then((m) => m.AIAssistantChat),
   { ssr: false },
 );
 
 const AchievementsGalleryModal = dynamic(
   () =>
-    import("./components/achievements-gallery").then(
+    import("./components/AchievementsGallery").then(
       (m) => m.AchievementsGalleryModal,
     ),
   { ssr: false },
@@ -42,15 +40,17 @@ const AchievementsGalleryModal = dynamic(
 
 interface AppContentProps {
   children: React.ReactNode;
+  canAccessAssistantChat: boolean;
 }
 
-export const AppContent = ({ children }: AppContentProps) => {
+export const AppContent = ({
+  children,
+  canAccessAssistantChat,
+}: AppContentProps) => {
   useGlobalShortcutsListener();
   useOfflineSync();
-  const user = useUserDataStore((state) => state.user);
   const isMobile = usePlatformInfoStore((state) => state.isMobile);
   const { sidebarCollapsed, sidebarPosition } = useUserPreferencesStore();
-  const canAccessAssistantChat = hasAIFeatureAccess(user?.tier, "assistant_chat");
   const isAchievementsGalleryOpen = useAchievementsStore(
     (state) => state.isGalleryOpen,
   );

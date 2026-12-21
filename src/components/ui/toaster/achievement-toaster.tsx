@@ -3,7 +3,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { AchievementIllustration } from "@/config/achievementIcons";
-import { AlinoCoinIcon } from "@/components/ui/alino-coins-icon";
+import { AlinoCoinIcon } from "@/components/ui/AlinoCoinsIcon";
 import styles from "./AchievementToaster.module.css";
 
 interface AchievementToasterProps {

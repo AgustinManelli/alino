@@ -93,48 +93,48 @@ export const WIDGET_COMPONENTS: WidgetComponentMap = {
   summary: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Summary"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Summary"
       ).then((m) => m.Summary),
     { ssr: false },
   ),
   "upcoming-tasks": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/UpcomingTasks"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/UpcomingTasks"
       ).then((m) => m.UpcomingTask),
     { ssr: false },
   ),
   "new-features": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/NewFeatures"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/NewFeatures"
       ).then((m) => m.NewFeature),
     { ssr: false },
   ),
   pomodoro: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Pomodoro"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Pomodoro"
       ).then((m) => m.Pomodoro),
     { ssr: false },
   ),
   "ai-planner": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/AIAssistantWidget"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/AIAssistantWidget"
       ).then((m) => m.default),
     { ssr: false },
   ),
   "weekly-activity": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/WeeklyActivity"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/WeeklyActivity"
       ).then((m) => m.WeeklyActivity),
     { ssr: false },
   ),
   streak: dynamic(
     () =>
-      import("@/app/alino-app/components/todo/HomeDashboard/parts/Streak").then(
+      import("@/app/alino-app/components/Todo/HomeDashboard/parts/Streak").then(
         (m) => m.StreakWidget,
       ),
     { ssr: false },
@@ -142,7 +142,7 @@ export const WIDGET_COMPONENTS: WidgetComponentMap = {
   achievements: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/UpcomingAchievements"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/UpcomingAchievements"
       ).then((m) => m.UpcomingAchievementsWidget),
     { ssr: false },
   ),
@@ -152,7 +152,7 @@ export const WIDGET_COMPANIONS: CompanionComponentMap = {
   pomodoro: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Pomodoro/MiniIndicator"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Pomodoro/MiniIndicator"
       ).then((m) => m.MiniIndicator),
     { ssr: false },
   ),
@@ -162,56 +162,56 @@ export const WIDGET_PREVIEWS: PreviewComponentMap = {
   summary: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Summary/SummaryPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Summary/SummaryPreview"
       ).then((m) => m.SummaryPreview),
     { ssr: false },
   ),
   "upcoming-tasks": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/UpcomingTasks/UpcomingTasksPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/UpcomingTasks/UpcomingTasksPreview"
       ).then((m) => m.UpcomingTasksPreview),
     { ssr: false },
   ),
   "new-features": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/NewFeatures/NewFeaturesPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/NewFeatures/NewFeaturesPreview"
       ).then((m) => m.NewFeaturesPreview),
     { ssr: false },
   ),
   pomodoro: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Pomodoro/PomodoroPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Pomodoro/PomodoroPreview"
       ).then((m) => m.PomodoroPreview),
     { ssr: false },
   ),
   "ai-planner": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/AIAssistantWidget/AIAssistantWidgetPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/AIAssistantWidget/AIAssistantWidgetPreview"
       ).then((m) => m.AIAssistantWidgetPreview),
     { ssr: false },
   ),
   "weekly-activity": dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/WeeklyActivity/WeeklyActivityPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/WeeklyActivity/WeeklyActivityPreview"
       ).then((m) => m.WeeklyActivityPreview),
     { ssr: false },
   ),
   streak: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/Streak/StreakPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/Streak/StreakPreview"
       ).then((m) => m.StreakPreview),
     { ssr: false },
   ),
   achievements: dynamic(
     () =>
       import(
-        "@/app/alino-app/components/todo/HomeDashboard/parts/UpcomingAchievements/UpcomingAchievementsPreview"
+        "@/app/alino-app/components/Todo/HomeDashboard/parts/UpcomingAchievements/UpcomingAchievementsPreview"
       ).then((m) => m.UpcomingAchievementsPreview),
     { ssr: false },
   ),

@@ -38,7 +38,7 @@ export async function getOrCreateConversation(
 
   if (error || !newConv) {
     console.error("[ChatPersistence] Error creating conversation:", error);
-    return requestedId || "temp-session";
+    throw new Error("CONVERSATION_CREATE_FAILED");
   }
 
   return newConv.id;
@@ -183,6 +183,18 @@ export async function deleteConversation(
     .from("ai_conversations")
     .delete()
     .eq("id", conversationId)
+    .eq("user_id", userId);
+
+  return { success: !error };
+}
+
+export async function deleteAllConversations(
+  supabase: SupabaseClient,
+  userId: string
+) {
+  const { error } = await supabase
+    .from("ai_conversations")
+    .delete()
     .eq("user_id", userId);
 
   return { success: !error };

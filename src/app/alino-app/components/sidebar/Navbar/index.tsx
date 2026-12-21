@@ -35,9 +35,9 @@ import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 import { useDeleteMultipleItems } from "@/hooks/todo/useDeleteMultipleItems";
 import { useModalStore } from "@/store/useModalStore";
 
-import { DraggableBoard } from "../draggable-board";
-import { HomeCard } from "../home-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DraggableBoard } from "../DraggableBoard";
+import { HomeCard } from "../HomeCard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ListInput } from "../ListInput";
 import { NavbarButton } from "./NavbarButton";
 

@@ -26,10 +26,10 @@ import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 
-import { ListCard } from "../list-card";
+import { ListCard } from "../ListCard";
 import { ConfigMenu } from "@/components/ui/ConfigMenu";
 import { CounterAnimation } from "@/components/ui/CounterAnimation";
-import { FolderInfoEdit } from "@/components/ui/folder-info-edit";
+import { FolderInfoEdit } from "@/components/ui/FolderInfoEdit";
 
 import { useUpdatePinnedFolder } from "@/hooks/todo/folders/useUpdatePinnedFolder";
 import { useInsertList } from "@/hooks/todo/lists/useInsertList";
@@ -38,11 +38,11 @@ import { hexColorSchema, shortcodeEmojiSchema } from "@/lib/schemas/list/validat
 import { customToast } from "@/lib/toasts";
 
 import { FolderType, ListsType } from "@/lib/schemas/app.types";
-import { variants } from "../draggable-board/animations/variants";
+import { variants } from "../DraggableBoard/animations/variants";
 import { useModalStore } from "@/store/useModalStore";
 
 import { DeleteIcon, Edit, LoadingIcon, Pin, Unpin, PlusBoxIcon, SendIcon } from "@/components/ui/icons/icons";
-import { SidebarTooltip } from "@/components/ui/sidebar-tooltip";
+import { SidebarTooltip } from "@/components/ui/SidebarTooltip";
 import { compareRanks, calcRankForInsertion } from "@/lib/lexorank";
 import styles from "./SortableFolder.module.css";
 

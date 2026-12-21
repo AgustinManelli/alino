@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { NormalToaster } from "@/components/ui/toaster/normal-toaster";
+import { NormalToaster } from "@/components/ui/Toaster/normal-toaster";
 import {
   AlertCircleIcon,
   Check,

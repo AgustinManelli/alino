@@ -7,7 +7,7 @@ import { TaskCardStatic as TaskCard } from "../../../TaskCard/TaskCard";
 import { AnimatePresence } from "motion/react";
 import styles from "./UpcomingTasks.module.css";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useWidgetPreview } from "@/context/WidgetPreviewContext";
 
 import { UpcomingTasksPreview } from "./UpcomingTasksPreview";

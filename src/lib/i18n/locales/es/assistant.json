@@ -12,7 +12,7 @@
   "sendError": "Error al procesar la solicitud con el asistente.",
   "welcomeTitle": "¡Hola! Soy tu asistente de Alino",
   "welcomeDesc": "Puedo ayudarte a organizar tus tareas, crear listas, revisar tu productividad y gestionar tu espacio de trabajo.",
-  "thinking": "Alino está pensando...",
+  "thinking": "Escribiendo...",
   "inputPlaceholder": "Escribe tu consulta o pide una acción...",
   "send": "Enviar mensaje",
   "conversations": "Historial",

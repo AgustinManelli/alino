@@ -1,6 +1,6 @@
 import { AlinoLogo } from "@/components/ui/icons/icons";
-import { LanguageDropdown } from "@/components/ui/language-dropdown";
-import { ThemeDropdown } from "@/components/ui/theme-dropdown";
+import { LanguageDropdown } from "@/components/ui/LanguageDropdown";
+import { ThemeDropdown } from "@/components/ui/ThemeDropdown";
 import {
   getOnboardingMessages,
   resolveOnboardingLanguage,

@@ -25,7 +25,7 @@ import {
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { calcNewRank, LexorankItem } from "@/lib/lexorank";
 import { ListsType, TaskType } from "@/lib/schemas/app.types";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadingIcon, TaskRemoveIcon } from "@/components/ui/icons/icons";
 import { TaskCardStatic } from "../TaskCard/TaskCard";
 import { DragTaskCard } from "../TaskCard/DragTaskCard";

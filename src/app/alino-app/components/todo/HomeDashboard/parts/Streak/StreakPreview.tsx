@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { AnimatedStreakFlame } from "@/components/ui/animated-streak-flame";
+import { AnimatedStreakFlame } from "@/components/ui/AnimatedStreakFlame";
 import styles from "./Streak.module.css";
-import { WeekHistory, WeekDayItem } from "@/app/alino-app/components/streak-section/WeekHistory";
+import { WeekHistory, WeekDayItem } from "@/app/alino-app/components/StreakSection/WeekHistory";
 
 const PREVIEW_DAYS: WeekDayItem[] = [
   { event_type: "missed" },

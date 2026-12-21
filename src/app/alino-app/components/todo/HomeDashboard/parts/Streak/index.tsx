@@ -6,9 +6,9 @@ import { useWidgetPreview } from "@/context/WidgetPreviewContext";
 import {
   AnimatedStreakFlame,
   FlameStatus,
-} from "@/components/ui/animated-streak-flame";
+} from "@/components/ui/AnimatedStreakFlame";
 import styles from "./Streak.module.css";
-import { WeekHistory } from "@/app/alino-app/components/streak-section/WeekHistory";
+import { WeekHistory } from "@/app/alino-app/components/StreakSection/WeekHistory";
 
 import { StreakPreview } from "./StreakPreview";
 

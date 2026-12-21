@@ -437,15 +437,37 @@ export const moveTask = async (
   try {
     const { supabase, user } = await getAuthenticatedSupabaseClient();
 
-    const { data: membership } = await supabase
-      .from("list_memberships")
+    const { data: sourceTask } = await supabase
+      .from("tasks")
       .select("list_id")
-      .eq("list_id", target_list_id)
-      .eq("user_id", user.id)
+      .eq("task_id", task_id)
       .maybeSingle();
 
-    if (!membership) {
-      throw new Error("No tienes permisos en la lista de destino.");
+    if (!sourceTask?.list_id) {
+      return { error: "TASK_NOT_FOUND_OR_FORBIDDEN" };
+    }
+
+    const [{ data: sourceMembership }, { data: targetMembership }] = await Promise.all([
+      supabase
+        .from("list_memberships")
+        .select("list_id, role")
+        .eq("list_id", sourceTask.list_id)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("list_memberships")
+        .select("list_id, role")
+        .eq("list_id", target_list_id)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+    if (!sourceMembership || sourceMembership.role === "reader") {
+      return { error: "SOURCE_LIST_ACCESS_DENIED" };
+    }
+
+    if (!targetMembership || targetMembership.role === "reader") {
+      return { error: "TARGET_LIST_ACCESS_DENIED" };
     }
 
     const clientToUse = process.env.SUPABASE_SERVICE_ROLE_KEY ? getAdminClient() : supabase;
@@ -460,12 +482,13 @@ export const moveTask = async (
       .from("tasks")
       .update(updatePayload)
       .eq("task_id", task_id)
+      .eq("list_id", sourceTask.list_id)
       .select("*, list:lists(list_id, list_name, color)")
       .single();
 
     if (error) {
       console.error("[moveTask] Error:", error);
-      throw new Error("No se pudo mover la tarea: " + error.message);
+      return { error: "TASK_MOVE_FAILED" };
     }
 
     return { data };
@@ -489,19 +512,46 @@ export const updateTaskDetails = async (
     const { supabase, user } = await getAuthenticatedSupabaseClient();
 
     if (updates.list_id !== undefined && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      const { data: membership } = await supabase
-        .from("list_memberships")
+      const { data: sourceTask } = await supabase
+        .from("tasks")
         .select("list_id")
-        .eq("list_id", updates.list_id)
-        .eq("user_id", user.id)
+        .eq("task_id", task_id)
         .maybeSingle();
 
-      if (membership) {
+      if (!sourceTask?.list_id) {
+        return { error: "TASK_NOT_FOUND_OR_FORBIDDEN" };
+      }
+
+      if (sourceTask.list_id !== updates.list_id) {
+        const [{ data: sourceMembership }, { data: targetMembership }] = await Promise.all([
+          supabase
+            .from("list_memberships")
+            .select("list_id, role")
+            .eq("list_id", sourceTask.list_id)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("list_memberships")
+            .select("list_id, role")
+            .eq("list_id", updates.list_id)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ]);
+
+        if (!sourceMembership || sourceMembership.role === "reader") {
+          return { error: "SOURCE_LIST_ACCESS_DENIED" };
+        }
+
+        if (!targetMembership || targetMembership.role === "reader") {
+          return { error: "TARGET_LIST_ACCESS_DENIED" };
+        }
+
         const adminClient = getAdminClient();
         await adminClient
           .from("tasks")
           .update({ list_id: updates.list_id })
-          .eq("task_id", task_id);
+          .eq("task_id", task_id)
+          .eq("list_id", sourceTask.list_id);
       }
     }
 

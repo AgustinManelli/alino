@@ -1,5 +1,5 @@
-import { ManagerSkeleton } from "../components/todo/manager/ManagerSkeleton";
-import styles from "../components/todo/todo.module.css";
+import { ManagerSkeleton } from "../components/Todo/Manager/ManagerSkeleton";
+import styles from "../components/Todo/todo.module.css";
 
 export default function Loading() {
   return (

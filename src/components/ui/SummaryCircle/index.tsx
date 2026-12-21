@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import styles from "./SummaryCircle.module.css";
-import { Skeleton } from "../skeleton";
+import { Skeleton } from "../Skeleton";
 
 interface Props {
   stats?: {

@@ -9,7 +9,7 @@ import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { FolderType } from "@/lib/schemas/app.types";
 import { FolderClosed, MoreVertical } from "@/components/ui/icons/icons";
 import styles from "./SortableFolder.module.css";
-import folderInfoStyles from "@/components/ui/folder-info-edit/FolderInfoEdit.module.css";
+import folderInfoStyles from "@/components/ui/FolderInfoEdit/FolderInfoEdit.module.css";
 
 const variants: Variants = {
   hidden: { opacity: 1 },

@@ -1,4 +1,4 @@
-import { Todo } from "../components/todo/todo";
+import { Todo } from "../components/Todo/todo";
 
 export default async function ListTodoPage({
   params,

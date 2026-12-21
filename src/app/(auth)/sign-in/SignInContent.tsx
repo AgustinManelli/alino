@@ -7,7 +7,7 @@ import { IAStarsLoader } from "@/components/ui/icons/ia-loader";
 import { SIGN_IN_PATH, type AuthErrorCode } from "@/lib/auth/constants";
 import type { AuthMessages } from "@/lib/auth/i18n";
 import { customToast } from "@/lib/toasts";
-import { AuthForm } from "../components/auth-form";
+import { AuthForm } from "../components/AuthForm";
 import styles from "./SignIn.module.css";
 
 interface SignInContentProps {

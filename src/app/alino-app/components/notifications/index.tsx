@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useNotificationsStore } from "@/store/useNotificationsStore";
 import { useUserDataStore } from "@/store/useUserDataStore";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
-import { ModalBox } from "@/components/ui/modal-options-box";
+import { ModalBox } from "@/components/ui/ModalOptionsBox";
 import { WindowModal } from "@/components/ui/WindowModal";
 import {
   LoadingIcon,
@@ -36,6 +37,7 @@ const getEffectiveNotificationDate = (
 };
 
 export const NotificationsSection = () => {
+  const { t } = useTranslation(["common"]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedAppUpdate, setSelectedAppUpdate] =
@@ -71,7 +73,7 @@ export const NotificationsSection = () => {
   const handleMarkAllRead = async () => {
     if (unreadCount === 0) return;
     await markAllAsRead();
-    customToast.success("Todas marcadas como leídas");
+    customToast.success(t("common:notifications.allMarkedRead"));
   };
 
   const handleAcceptInvitation = async (n: Notification) => {
@@ -81,7 +83,7 @@ export const NotificationsSection = () => {
       n.metadata.invitation_id,
       "accepted",
     );
-    customToast.success("Invitación aceptada");
+    customToast.success(t("common:notifications.invitationAccepted"));
   };
 
   const handleDeclineInvitation = async (n: Notification) => {
@@ -91,7 +93,7 @@ export const NotificationsSection = () => {
       n.metadata.invitation_id,
       "rejected",
     );
-    customToast.success("Invitación rechazada");
+    customToast.success(t("common:notifications.invitationDeclined"));
   };
 
   const handleMarkRead = async (n: Notification) => {

@@ -5,7 +5,7 @@ import {
   playAlarmSound,
   stopAlarmSound,
 } from "@/store/usePomodoroStore";
-import { Switch } from "@/components/ui/switch";
+import { Switch } from "@/components/ui/Switch";
 import styles from "./PomodoroConfig.module.css";
 import { NumberInput } from "@/components/ui/NumberInput";
 import { PlayIcon, StopIcon } from "@/components/ui/icons/icons";

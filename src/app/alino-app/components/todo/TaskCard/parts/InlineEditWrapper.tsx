@@ -8,8 +8,8 @@ import { useInlineEditor } from "./useInlineEditor";
 import { InlineActionBar } from "./InlineActionBar";
 import { InlineItemTypeDropdown } from "./InlineItemTypeDropdown";
 
-import { SmartDateBubbleLayer } from "../../task-input/parts/SmartDateBubbleLayer";
-import { useSmartDateManager } from "../../task-input/parts/useSmartDateManager";
+import { SmartDateBubbleLayer } from "../../TaskInput/parts/SmartDateBubbleLayer";
+import { useSmartDateManager } from "../../TaskInput/parts/useSmartDateManager";
 
 import styles from "../TaskCard.module.css";
 

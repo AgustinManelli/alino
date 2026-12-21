@@ -5,6 +5,8 @@ import styles from "./AIShadowEffect.module.css";
 interface AIShadowEffectProps {
   visible: boolean;
   boxShadow?: string;
+  secondaryBoxShadow?: string;
+  borderRadius?: string | number;
   className?: string;
   animation?: boolean;
 }
@@ -12,9 +14,25 @@ interface AIShadowEffectProps {
 export const AIShadowEffect: React.FC<AIShadowEffectProps> = ({
   visible,
   boxShadow,
+  secondaryBoxShadow,
+  borderRadius,
   className,
   animation = true,
 }) => {
+  const panelOneStyle: React.CSSProperties = {
+    ...(boxShadow ? { boxShadow } : {}),
+    ...(borderRadius !== undefined ? { borderRadius } : {}),
+  };
+
+  const panelTwoStyle: React.CSSProperties = {
+    ...(secondaryBoxShadow ? { boxShadow: secondaryBoxShadow } : {}),
+    ...(borderRadius !== undefined ? { borderRadius } : {}),
+  };
+
+  const pulseTransition = animation
+    ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" as const }
+    : { duration: 0 };
+
   return (
     <AnimatePresence>
       {visible && (
@@ -23,34 +41,19 @@ export const AIShadowEffect: React.FC<AIShadowEffectProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
         >
           <motion.div
             className={styles.panelBgOne}
-            style={boxShadow ? { boxShadow } : {}}
-            animate={
-              animation
-                ? { scale: [1.1, 1.3, 1.1], opacity: [0.6, 1, 0.6] }
-                : { scale: 1, opacity: 1 }
-            }
-            transition={
-              animation
-                ? { duration: 3, repeat: Infinity, ease: "easeInOut" }
-                : { duration: 0 }
-            }
+            style={panelOneStyle}
+            animate={animation ? { opacity: [0.6, 1, 0.6] } : { opacity: 1 }}
+            transition={pulseTransition}
           />
           <motion.div
             className={styles.panelBgTwo}
-            animate={
-              animation
-                ? { scale: [1.1, 1.3, 1.1], opacity: [0.6, 1, 0.6] }
-                : { scale: 1, opacity: 1 }
-            }
-            transition={
-              animation
-                ? { duration: 3, repeat: Infinity, ease: "easeInOut" }
-                : { duration: 0 }
-            }
+            style={panelTwoStyle}
+            animate={animation ? { opacity: [0.5, 0.95, 0.5] } : { opacity: 1 }}
+            transition={pulseTransition}
           />
         </motion.div>
       )}

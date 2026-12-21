@@ -150,36 +150,49 @@
   opacity: 0.5;
 }
 
-/* Tablas */
 .taskTableContainer {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
-  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border-container-color);
+  background-color: var(--background-container);
+  -webkit-overflow-scrolling: touch;
 }
 
 .taskTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
-  min-width: 300px;
+  font-size: 12px;
+}
+
+.taskTableHead {
+  background-color: var(--background-over-container);
 }
 
 .taskTableHeader {
-  background-color: var(--background-secondary);
   font-weight: 600;
-  padding: 6px 8px;
+  padding: 7px 10px;
   text-align: left;
-  border: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-container-color);
   color: var(--text);
+  white-space: nowrap;
 }
 
 .taskTableCell {
-  padding: 6px 8px;
-  border: 1px solid var(--border-light);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-container-color);
   color: var(--text);
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.taskTableRow:nth-child(even) {
-  background-color: var(--background-secondary, rgba(0, 0, 0, 0.02));
+.taskTableBody .taskTableRow:last-child .taskTableCell {
+  border-bottom: none;
+}
+
+.taskTableBody .taskTableRow:nth-child(even) {
+  background-color: var(--background-over-container);
 }
 
 /* Imágenes */

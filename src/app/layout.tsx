@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { Toaster } from "sonner";
 
 import { MobileSizeListener } from "@/hooks/useMobileSizeListener";
-import { WpaDownloadModal } from "@/components/ui/wpa-download-modal";
-import { Loader } from "@/components/ui/loader";
+import { WpaDownloadModal } from "@/components/ui/WpaDownloadModal";
+import { Loader } from "@/components/ui/Loader";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import Pwa from "@/components/providers/pwa";
 

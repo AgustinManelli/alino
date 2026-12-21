@@ -24,6 +24,7 @@ export interface AgentToolDefinition<TParams = any, TResult = any> {
   description: string;
   parameters: z.ZodType<TParams>;
   isDestructive?: boolean;
+  isReadOnly?: boolean;
   execute: (params: TParams, context: AgentToolContext) => Promise<TResult>;
 }
 

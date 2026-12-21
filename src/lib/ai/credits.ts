@@ -3,7 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { TokenUsage } from "./gateway/types";
 import {
   AI_FEATURE_KEY,
+  DEFAULT_AI_BILLING_CONFIG,
   calculateDynamicCredits,
+  type AIBillingConfig,
 } from "./creditCosts";
 
 export interface CreditPreCheckResult {
@@ -24,25 +26,75 @@ export interface CreditDeductionResult {
   errorResponse?: NextResponse;
 }
 
+const BILLING_CONFIG_TTL_MS = 60_000;
+let cachedBillingConfig: { value: AIBillingConfig; expiresAt: number } | null = null;
+
+export async function getAIBillingConfig(
+  supabase: SupabaseClient,
+): Promise<AIBillingConfig> {
+  const now = Date.now();
+  if (cachedBillingConfig && cachedBillingConfig.expiresAt > now) {
+    return cachedBillingConfig.value;
+  }
+
+  try {
+    const { data, error } = await supabase.rpc("get_ai_billing_config");
+    if (error || !data || typeof data !== "object") {
+      return DEFAULT_AI_BILLING_CONFIG;
+    }
+
+    const raw = data as {
+      tokens_per_credit?: unknown;
+      output_token_weight_pct?: unknown;
+      min_credit_cost?: unknown;
+    };
+
+    const value: AIBillingConfig = {
+      tokensPerCredit:
+        typeof raw.tokens_per_credit === "number" && raw.tokens_per_credit > 0
+          ? raw.tokens_per_credit
+          : DEFAULT_AI_BILLING_CONFIG.tokensPerCredit,
+      outputTokenWeightPct:
+        typeof raw.output_token_weight_pct === "number" &&
+        raw.output_token_weight_pct >= 100
+          ? raw.output_token_weight_pct
+          : DEFAULT_AI_BILLING_CONFIG.outputTokenWeightPct,
+      minCreditCost:
+        typeof raw.min_credit_cost === "number" && raw.min_credit_cost >= 1
+          ? raw.min_credit_cost
+          : DEFAULT_AI_BILLING_CONFIG.minCreditCost,
+    };
+
+    cachedBillingConfig = { value, expiresAt: now + BILLING_CONFIG_TTL_MS };
+    return value;
+  } catch {
+    return DEFAULT_AI_BILLING_CONFIG;
+  }
+}
+
 export async function preCheckAICredits(
   supabase: SupabaseClient,
-  userId: string
+  _userId: string,
 ): Promise<CreditPreCheckResult> {
   try {
     const { data: usageData, error: usageError } = await supabase.rpc(
       "get_feature_usage",
-      { p_feature_key: AI_FEATURE_KEY }
+      { p_feature_key: AI_FEATURE_KEY },
     );
 
     if (usageError || !usageData) {
-      console.warn("[CreditManager] Error verificando créditos pre-ejecución:", usageError);
+      console.error("[CreditManager] Failed to verify credits:", usageError);
       return {
-        allowed: true,
-        totalAvailable: 1,
-        remaining: 1,
+        allowed: false,
+        totalAvailable: 0,
+        remaining: 0,
         extraRemaining: 0,
         limit: 0,
         isUnlimited: false,
+        errorResponse: NextResponse.json(
+          { code: "AI_SERVICE_UNAVAILABLE", error: "AI_SERVICE_UNAVAILABLE" },
+          { status: 503 },
+        ),
       };
     }
 
@@ -60,13 +112,12 @@ export async function preCheckAICredits(
         isUnlimited: false,
         errorResponse: NextResponse.json(
           {
-            error:
-              "Alcanzaste tu límite mensual de créditos de IA. Podés recargar más créditos en la Tienda o mejorar tu plan.",
             code: "AI_LIMIT_EXCEEDED",
+            error: "AI_LIMIT_EXCEEDED",
             remaining: 0,
             limit: usageData.limit ?? 0,
           },
-          { status: 429 }
+          { status: 429 },
         ),
       };
     }
@@ -79,15 +130,19 @@ export async function preCheckAICredits(
       limit: usageData.limit ?? 0,
       isUnlimited,
     };
-  } catch (err) {
-    console.error("[CreditManager] Error inesperado en preCheckAICredits:", err);
+  } catch (err: unknown) {
+    console.error("[CreditManager] Unexpected preCheckAICredits error:", err);
     return {
-      allowed: true,
-      totalAvailable: 1,
-      remaining: 1,
+      allowed: false,
+      totalAvailable: 0,
+      remaining: 0,
       extraRemaining: 0,
       limit: 0,
       isUnlimited: false,
+      errorResponse: NextResponse.json(
+        { code: "AI_SERVICE_UNAVAILABLE", error: "AI_SERVICE_UNAVAILABLE" },
+        { status: 503 },
+      ),
     };
   }
 }
@@ -95,9 +150,10 @@ export async function preCheckAICredits(
 export async function deductAICredits(
   supabase: SupabaseClient,
   usage?: TokenUsage,
-  fallbackCost: number = 1
+  fallbackCost: number = 1,
 ): Promise<CreditDeductionResult> {
-  const creditCost = calculateDynamicCredits(usage, fallbackCost);
+  const billingConfig = await getAIBillingConfig(supabase);
+  const creditCost = calculateDynamicCredits(usage, fallbackCost, billingConfig);
 
   try {
     const { data: creditRes, error: creditError } = await supabase.rpc(
@@ -105,25 +161,16 @@ export async function deductAICredits(
       {
         p_feature_key: AI_FEATURE_KEY,
         p_cost: creditCost,
-      }
+      },
     );
 
     if (creditError || creditRes?.allowed === false) {
       const reason = creditRes?.reason || "monthly_limit_exceeded";
       const isFeatureNotAvailable = reason === "feature_not_available";
-
-      console.warn(
-        "[CreditManager] Consumo de créditos rechazado:",
-        creditError || reason
-      );
-
       const status = isFeatureNotAvailable ? 403 : 429;
       const code = isFeatureNotAvailable
         ? "FEATURE_NOT_AVAILABLE"
         : "AI_LIMIT_EXCEEDED";
-      const message = isFeatureNotAvailable
-        ? "Esta función de IA no está disponible en tu plan actual."
-        : "Alcanzaste tu límite de créditos IA para este período. Podés ver tu uso en Mi cuenta o adquirir más créditos.";
 
       return {
         allowed: false,
@@ -132,13 +179,13 @@ export async function deductAICredits(
         reason,
         errorResponse: NextResponse.json(
           {
-            error: message,
             code,
+            error: code,
             used: creditRes?.used ?? 0,
             limit: creditRes?.limit ?? 0,
             remaining: 0,
           },
-          { status }
+          { status },
         ),
       };
     }
@@ -151,8 +198,8 @@ export async function deductAICredits(
       creditCost,
       remainingCredits: totalRemaining,
     };
-  } catch (err) {
-    console.error("[CreditManager] Error crítico ejecutando consume_feature_limit:", err);
+  } catch (err: unknown) {
+    console.error("[CreditManager] Critical consume_feature_limit error:", err);
     return {
       allowed: false,
       creditCost,
@@ -160,10 +207,10 @@ export async function deductAICredits(
       reason: "internal_error",
       errorResponse: NextResponse.json(
         {
-          error: "Error interno al procesar los créditos del usuario.",
           code: "CREDIT_DEDUCTION_FAILED",
+          error: "CREDIT_DEDUCTION_FAILED",
         },
-        { status: 500 }
+        { status: 500 },
       ),
     };
   }

@@ -4,6 +4,7 @@ import { listsTools } from "./lists.tools";
 import { foldersTools } from "./folders.tools";
 import { statsTools } from "./stats.tools";
 import { gamificationTools } from "./gamification.tools";
+import { userContextTools } from "./userContext.tools";
 import { createWorkspaceHierarchyTool } from "./workspaceHierarchy.tools";
 
 export const ALL_AGENT_TOOLS: AgentToolDefinition[] = [
@@ -13,6 +14,7 @@ export const ALL_AGENT_TOOLS: AgentToolDefinition[] = [
   ...foldersTools,
   ...statsTools,
   ...gamificationTools,
+  ...userContextTools,
 ];
 
 export const AGENT_TOOLS_MAP = new Map<string, AgentToolDefinition>(

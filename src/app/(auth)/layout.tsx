@@ -1,8 +1,8 @@
 import Image from "next/image";
 
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { LanguageDropdown } from "@/components/ui/language-dropdown";
-import { ThemeDropdown } from "@/components/ui/theme-dropdown";
+import { LanguageDropdown } from "@/components/ui/LanguageDropdown";
+import { ThemeDropdown } from "@/components/ui/ThemeDropdown";
 import { AlinoLogo, HomeIcon } from "@/components/ui/icons/icons";
 import { getAuthMessages, resolveRequestLanguage } from "@/lib/auth/i18n";
 

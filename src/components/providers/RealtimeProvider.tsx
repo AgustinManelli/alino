@@ -5,7 +5,8 @@ import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { useNotificationsStore } from "@/store/useNotificationsStore";
 import { useTodoRealtime } from "@/hooks/todo/useTodoRealtime";
 import { createClient } from "@/utils/supabase/client";
-import { ListsRow, MembershipRow } from "@/lib/schemas/app.types";
+import type { Database, Json } from "@/lib/schemas/database.types";
+import type { FolderType, ListsRow, MembershipRow } from "@/lib/schemas/app.types";
 import type { Notification as AppNotification } from "@/lib/schemas/notification.types";
 import { getNotificationDisplay } from "@/lib/schemas/notification.types";
 import { getMyNotifications } from "@/lib/api/notification/actions";
@@ -18,10 +19,26 @@ import {
   isListDeleted,
 } from "@/lib/offline/sidebarSync";
 
+type FolderRow = Database["public"]["Tables"]["list_folders"]["Row"];
+
+interface RawNotificationPayload {
+  id?: string;
+  notification_id?: string;
+  type: AppNotification["type"];
+  title: string;
+  content: string;
+  metadata?: Json | null;
+  is_global?: boolean | null;
+  created_at?: string | null;
+}
 
 export const RealtimeProvider = () => {
   const supabase = createClient();
   const user = useUserDataStore((s) => s.user);
+  const currentUserId = user?.user_id;
+  const shouldTrackPresence =
+    user?.is_private !== true && user?.show_activity_status !== false;
+
   const setOnlineUserIds = usePresenceStore((s) => s.setOnlineUserIds);
   const addOnlineUser = usePresenceStore((s) => s.addOnlineUser);
   const removeOnlineUser = usePresenceStore((s) => s.removeOnlineUser);
@@ -35,6 +52,7 @@ export const RealtimeProvider = () => {
     onUpdateTask,
     onDeleteTask,
   } = useTodoRealtime();
+
   const lists = useTodoDataStore((s) => s.lists);
   const listsRef = useRef(lists);
   listsRef.current = lists;
@@ -59,33 +77,32 @@ export const RealtimeProvider = () => {
         },
         (payload) => {
           const newMembership = payload.new as MembershipRow;
-          if (newMembership?.list_id && isListDeleted(newMembership.list_id)) return;
-
-          const currentUserId = user?.user_id;
+          if (newMembership?.list_id && isListDeleted(newMembership.list_id)) {
+            return;
+          }
 
           if (currentUserId && newMembership.user_id === currentUserId) {
             const exists = listsRef.current.some(
               (list) => list.list_id === newMembership.list_id,
             );
             if (!exists) onAddList(newMembership);
-          } else {
-            useTodoDataStore.setState((state) => ({
-              lists: state.lists.map((l) => {
-                if (l.list_id === newMembership.list_id) {
-                  const currentNonOwnerCount = l.list.non_owner_count || 0;
-                  return {
-                    ...l,
-                    list: {
-                      ...l.list,
-                      non_owner_count: currentNonOwnerCount + 1,
-                      is_shared: true,
-                    },
-                  };
-                }
-                return l;
-              }),
-            }));
+            return;
           }
+
+          useTodoDataStore.setState((state) => ({
+            lists: state.lists.map((l) => {
+              if (l.list_id !== newMembership.list_id) return l;
+              const currentNonOwnerCount = l.list.non_owner_count || 0;
+              return {
+                ...l,
+                list: {
+                  ...l.list,
+                  non_owner_count: currentNonOwnerCount + 1,
+                  is_shared: true,
+                },
+              };
+            }),
+          }));
         },
       )
       .on(
@@ -96,33 +113,34 @@ export const RealtimeProvider = () => {
           table: "list_memberships",
         },
         (payload) => {
-          const oldMembership = payload.old as MembershipRow;
-          if (oldMembership) {
-            const currentUserId = user?.user_id;
-            if (currentUserId && oldMembership.user_id === currentUserId) {
-              onDeleteList(oldMembership);
-            } else {
-              useTodoDataStore.setState((state) => ({
-                lists: state.lists.map((l) => {
-                  if (l.list_id === oldMembership.list_id) {
-                    const currentNonOwnerCount = Math.max(
-                      0,
-                      (l.list.non_owner_count || 1) - 1
-                    );
-                    return {
-                      ...l,
-                      list: {
-                        ...l.list,
-                        non_owner_count: currentNonOwnerCount,
-                        is_shared: currentNonOwnerCount > 0,
-                      },
-                    };
-                  }
-                  return l;
-                }),
-              }));
-            }
+          const oldMembership = payload.old as Partial<MembershipRow>;
+          if (!oldMembership?.list_id) return;
+
+          if (currentUserId && oldMembership.user_id === currentUserId) {
+            onDeleteList({
+              list_id: oldMembership.list_id,
+              user_id: oldMembership.user_id,
+            });
+            return;
           }
+
+          useTodoDataStore.setState((state) => ({
+            lists: state.lists.map((l) => {
+              if (l.list_id !== oldMembership.list_id) return l;
+              const currentNonOwnerCount = Math.max(
+                0,
+                (l.list.non_owner_count || 1) - 1,
+              );
+              return {
+                ...l,
+                list: {
+                  ...l.list,
+                  non_owner_count: currentNonOwnerCount,
+                  is_shared: currentNonOwnerCount > 0,
+                },
+              };
+            }),
+          }));
         },
       )
       .on(
@@ -134,7 +152,12 @@ export const RealtimeProvider = () => {
         },
         (payload) => {
           const updatedMembership = payload.new as MembershipRow;
-          if (updatedMembership?.list_id && isListDeleted(updatedMembership.list_id)) return;
+          if (
+            updatedMembership?.list_id &&
+            isListDeleted(updatedMembership.list_id)
+          ) {
+            return;
+          }
           onUpdateMembership(updatedMembership);
         },
       )
@@ -147,7 +170,9 @@ export const RealtimeProvider = () => {
         },
         (payload) => {
           const updatedList = payload.new as ListsRow;
-          if (updatedList?.list_id && isListDeleted(updatedList.list_id)) return;
+          if (updatedList?.list_id && isListDeleted(updatedList.list_id)) {
+            return;
+          }
           onUpdateList(updatedList);
         },
       )
@@ -159,7 +184,7 @@ export const RealtimeProvider = () => {
           table: "lists",
         },
         (payload) => {
-          const oldList = payload.old as { list_id: string };
+          const oldList = payload.old as { list_id?: string };
           if (oldList?.list_id) {
             onDeleteList({ list_id: oldList.list_id });
           }
@@ -173,14 +198,15 @@ export const RealtimeProvider = () => {
           table: "list_folders",
         },
         async (payload) => {
-          const newFolder = payload.new as any;
-          if (user?.user_id && newFolder.user_id !== user.user_id) return;
+          const newFolder = payload.new as FolderRow;
+          if (!newFolder?.folder_id) return;
+          if (currentUserId && newFolder.user_id !== currentUserId) return;
 
           const exists = foldersRef.current.some(
             (f) => f.folder_id === newFolder.folder_id,
           );
           if (!exists) {
-            const folderItem = {
+            const folderItem: FolderType = {
               ...newFolder,
               memberships: [{ count: 0 }],
             };
@@ -199,8 +225,9 @@ export const RealtimeProvider = () => {
           table: "list_folders",
         },
         async (payload) => {
-          const updatedFolder = payload.new as any;
-          if (user?.user_id && updatedFolder.user_id !== user.user_id) return;
+          const updatedFolder = payload.new as FolderRow;
+          if (!updatedFolder?.folder_id) return;
+          if (currentUserId && updatedFolder.user_id !== currentUserId) return;
 
           useTodoDataStore.setState((state) => ({
             folders: state.folders.map((f) =>
@@ -225,18 +252,18 @@ export const RealtimeProvider = () => {
           table: "list_folders",
         },
         async (payload) => {
-          const oldFolder = payload.old as any;
-          if (oldFolder?.folder_id) {
-            useTodoDataStore.setState((state) => ({
-              folders: state.folders.filter(
-                (f) => f.folder_id !== oldFolder.folder_id,
-              ),
-              lists: state.lists.map((l) =>
-                l.folder === oldFolder.folder_id ? { ...l, folder: null } : l,
-              ),
-            }));
-            await removeFolderFromIndexedDB(oldFolder.folder_id);
-          }
+          const oldFolder = payload.old as Partial<FolderRow>;
+          if (!oldFolder?.folder_id) return;
+
+          useTodoDataStore.setState((state) => ({
+            folders: state.folders.filter(
+              (f) => f.folder_id !== oldFolder.folder_id,
+            ),
+            lists: state.lists.map((l) =>
+              l.folder === oldFolder.folder_id ? { ...l, folder: null } : l,
+            ),
+          }));
+          await removeFolderFromIndexedDB(oldFolder.folder_id);
         },
       )
       .on(
@@ -247,16 +274,21 @@ export const RealtimeProvider = () => {
           table: "notifications",
         },
         async (payload) => {
-          const raw = payload.new as any;
-          if (!raw) return;
-          const notificationId = raw.notification_id || raw.id;
+          const raw = payload.new as RawNotificationPayload;
+          const notificationId = raw?.notification_id || raw?.id;
+          if (!notificationId) return;
+
+          const metadata =
+            raw.metadata && typeof raw.metadata === "object" && !Array.isArray(raw.metadata)
+              ? (raw.metadata as AppNotification["metadata"])
+              : {};
 
           const incomingNotification: AppNotification = {
             notification_id: notificationId,
             type: raw.type,
             title: raw.title,
             content: raw.content,
-            metadata: raw.metadata || {},
+            metadata,
             is_global: raw.is_global ?? false,
             created_at: raw.created_at || new Date().toISOString(),
             read: false,
@@ -268,8 +300,8 @@ export const RealtimeProvider = () => {
           let finalNotification = incomingNotification;
           const needsEnrichment =
             raw.type === "list_invitation" &&
-            !raw.metadata?.inviter_display_name &&
-            !raw.metadata?.inviter_username;
+            !metadata.inviter_display_name &&
+            !metadata.inviter_username;
 
           if (needsEnrichment) {
             try {
@@ -285,20 +317,12 @@ export const RealtimeProvider = () => {
               } else {
                 addNotificationToStore(incomingNotification);
               }
-            } catch {
+            } catch (err: unknown) {
+              console.error("[RealtimeProvider] Failed to enrich notification:", err);
               addNotificationToStore(incomingNotification);
             }
           } else {
             addNotificationToStore(incomingNotification);
-            getMyNotifications()
-              .then(({ notifications }) => {
-                if (notifications && notifications.length > 0) {
-                  useNotificationsStore
-                    .getState()
-                    .setNotifications(notifications);
-                }
-              })
-              .catch(() => { });
           }
 
           const display = getNotificationDisplay(finalNotification);
@@ -313,7 +337,7 @@ export const RealtimeProvider = () => {
           table: "notifications",
         },
         (payload) => {
-          const raw = payload.old as any;
+          const raw = payload.old as Partial<RawNotificationPayload>;
           const notificationId = raw?.notification_id || raw?.id;
           if (notificationId) {
             useNotificationsStore
@@ -358,10 +382,11 @@ export const RealtimeProvider = () => {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
   }, [
     supabase,
+    currentUserId,
     onAddList,
     onUpdateMembership,
     onDeleteList,
@@ -373,12 +398,12 @@ export const RealtimeProvider = () => {
   ]);
 
   useEffect(() => {
-    if (!user?.user_id) return;
+    if (!currentUserId) return;
 
     const presenceChannel = supabase.channel("online-presence", {
       config: {
         presence: {
-          key: user.user_id,
+          key: currentUserId,
         },
       },
     });
@@ -386,10 +411,7 @@ export const RealtimeProvider = () => {
     presenceChannel
       .on("presence", { event: "sync" }, () => {
         const state = presenceChannel.presenceState();
-        const ids = new Set<string>();
-        for (const key of Object.keys(state)) {
-          ids.add(key);
-        }
+        const ids = new Set<string>(Object.keys(state));
         setOnlineUserIds(ids);
       })
       .on("presence", { event: "join" }, ({ key }) => {
@@ -399,45 +421,26 @@ export const RealtimeProvider = () => {
         if (key) removeOnlineUser(key);
       })
       .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") {
-          if (user.show_activity_status !== false) {
-            await presenceChannel.track({
-              user_id: user.user_id,
-              online_at: new Date().toISOString(),
-            });
-          }
+        if (status === "SUBSCRIBED" && shouldTrackPresence) {
+          await presenceChannel.track({
+            user_id: currentUserId,
+            online_at: new Date().toISOString(),
+          });
         }
       });
 
     return () => {
-      presenceChannel.untrack();
-      supabase.removeChannel(presenceChannel);
+      void presenceChannel.untrack();
+      void supabase.removeChannel(presenceChannel);
     };
   }, [
-    user?.user_id,
+    currentUserId,
+    shouldTrackPresence,
     supabase,
     setOnlineUserIds,
     addOnlineUser,
     removeOnlineUser,
   ]);
-
-  useEffect(() => {
-    if (!user?.user_id) return;
-    const channels = supabase.getChannels();
-    const presenceChannel = channels.find(
-      (ch) => ch.topic === "realtime:online-presence",
-    );
-    if (!presenceChannel) return;
-
-    if (user.show_activity_status === false) {
-      presenceChannel.untrack();
-    } else {
-      presenceChannel.track({
-        user_id: user.user_id,
-        online_at: new Date().toISOString(),
-      });
-    }
-  }, [user?.show_activity_status, user?.user_id, supabase]);
 
   return null;
 };

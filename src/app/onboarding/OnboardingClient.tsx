@@ -10,7 +10,7 @@ import "blobatar/motion.css";
 import {
   AvatarSelector,
   type AvatarSourceType,
-} from "@/components/features/avatar-selector/avatar-selector";
+} from "@/components/features/AvatarSelector/avatar-selector";
 import { WindowComponent } from "@/components/ui/WindowComponent";
 import { LoadingIcon } from "@/components/ui/icons/icons";
 import { applyReferralCodeAction } from "@/lib/api/user/actions";

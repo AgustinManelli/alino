@@ -6,5 +6,16 @@
   "comingSoon": "Próximamente",
   "loading": "Cargando...",
   "error": "Error",
-  "success": "Éxito"
+  "success": "Éxito",
+  "menu": {
+    "defaultUser": "Usuario",
+    "myAccount": "Mi cuenta",
+    "settings": "Configuración",
+    "signOut": "Cerrar sesión"
+  },
+  "notifications": {
+    "allMarkedRead": "Todas marcadas como leídas",
+    "invitationAccepted": "Invitación aceptada",
+    "invitationDeclined": "Invitación rechazada"
+  }
 }

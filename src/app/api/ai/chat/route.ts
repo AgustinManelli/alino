@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import {
   getAuthenticatedUser,
   checkAIFeatureAccess,
@@ -7,6 +8,7 @@ import {
 import { getAIAgentOrchestrator } from "@/lib/ai/agent/orchestrator";
 import {
   clearConversationHistory,
+  deleteAllConversations,
   deleteConversation,
   getOrCreateConversation,
   getPaginatedMessages,
@@ -17,6 +19,42 @@ import {
 } from "@/lib/ai/agent/chatPersistence";
 
 export const maxDuration = 45;
+
+const ChatPostBodySchema = z
+  .object({
+    message: z.string().trim().min(1).max(4000).optional(),
+    conversationId: z.string().uuid().nullable().optional(),
+    userTimezone: z.string().trim().max(100).optional(),
+    confirmedAction: z
+      .object({
+        toolName: z.string().min(1),
+        params: z.record(z.unknown()),
+      })
+      .optional(),
+    canceledAction: z
+      .object({
+        toolName: z.string().min(1),
+        description: z.string().min(1).max(500),
+      })
+      .optional(),
+  })
+  .refine(
+    (data) => Boolean(data.message || data.confirmedAction || data.canceledAction),
+    {
+      message: "MESSAGE_OR_ACTION_REQUIRED",
+    },
+  );
+
+function parseBoundedInt(
+  raw: string | null,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const parsed = Number.parseInt(raw ?? "", 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -33,8 +71,8 @@ export async function GET(req: NextRequest) {
     const type = searchParams.get("type");
 
     if (type === "conversations") {
-      const page = parseInt(searchParams.get("page") || "0", 10);
-      const limit = parseInt(searchParams.get("limit") || "15", 10);
+      const page = parseBoundedInt(searchParams.get("page"), 0, 0, 1000);
+      const limit = parseBoundedInt(searchParams.get("limit"), 15, 1, 50);
       const result = await getUserConversations(supabase, user.id, page, limit);
       return NextResponse.json(result);
     }
@@ -49,7 +87,7 @@ export async function GET(req: NextRequest) {
     }
 
     const before = searchParams.get("before");
-    const limit = parseInt(searchParams.get("limit") || "20", 10);
+    const limit = parseBoundedInt(searchParams.get("limit"), 20, 1, 50);
     const result = await getPaginatedMessages(supabase, requestedConvId, before, limit);
 
     return NextResponse.json({
@@ -80,26 +118,43 @@ export async function POST(req: NextRequest) {
       return creditCheck.errorResponse!;
     }
 
-    const body = await req.json().catch(() => ({}));
+    const rawBody = await req.json().catch(() => null);
+    const parsedBody = ChatPostBodySchema.safeParse(rawBody);
+
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { code: "INVALID_INPUT", error: "INVALID_INPUT" },
+        { status: 400 },
+      );
+    }
+
     const {
       message,
       conversationId: requestedConvId,
       userTimezone,
       confirmedAction,
-    } = body;
-
-    if (!message && !confirmedAction) {
-      return NextResponse.json(
-        { error: "Debes enviar un mensaje o una acción para confirmar." },
-        { status: 400 }
-      );
-    }
+      canceledAction,
+    } = parsedBody.data;
 
     const conversationId = await getOrCreateConversation(
       supabase,
       user.id,
       requestedConvId
     );
+
+    if (canceledAction) {
+      const cancelMessage = `Acción cancelada: ${canceledAction.description}`;
+      await saveMessage(supabase, conversationId, user.id, {
+        role: "assistant",
+        content: cancelMessage,
+        tool_calls: [{ toolName: canceledAction.toolName, status: "canceled" }],
+      });
+      return NextResponse.json({
+        message: cancelMessage,
+        conversationId,
+        creditsUsed: 0,
+      });
+    }
 
     const history = await loadRecentMessages(supabase, conversationId, 8);
 
@@ -215,6 +270,12 @@ export async function DELETE(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
+    const deleteAll = searchParams.get("deleteAll") === "true";
+    if (deleteAll) {
+      await deleteAllConversations(supabase, user.id);
+      return NextResponse.json({ success: true, code: "ALL_CONVERSATIONS_DELETED" });
+    }
+
     const conversationId = searchParams.get("conversationId");
     const deleteEntireConv = searchParams.get("deleteConversation") === "true";
 

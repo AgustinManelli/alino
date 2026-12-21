@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTodoDataStore } from "@/store/useTodoDataStore";
-import TaskInput from "../task-input/task-input";
+import TaskInput from "../TaskInput/task-input";
 import { ListsType } from "@/lib/schemas/app.types";
 import { Cross, TaskDoneIcon } from "@/components/ui/icons/icons";
 import styles from "./manager.module.css";

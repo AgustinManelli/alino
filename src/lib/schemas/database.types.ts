@@ -96,6 +96,31 @@ export type Database = {
           },
         ]
       }
+      ai_feature_entitlements: {
+        Row: {
+          created_at: string
+          feature_key: string
+          is_enabled: boolean
+          tier: Database["public"]["Enums"]["subscription_tier"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feature_key: string
+          is_enabled?: boolean
+          tier: Database["public"]["Enums"]["subscription_tier"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          feature_key?: string
+          is_enabled?: boolean
+          tier?: Database["public"]["Enums"]["subscription_tier"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_messages: {
         Row: {
           content: string | null
@@ -2342,6 +2367,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      check_user_ai_feature_access: {
+        Args: { p_feature_key: string }
+        Returns: Json
+      }
       check_user_trial_eligibility_admin: {
         Args: { p_user_id: string }
         Returns: Json
@@ -2484,6 +2513,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_ai_billing_config: { Args: Record<PropertyKey, never>; Returns: Json }
       get_coin_operation_result: {
         Args: { p_idempotency_key: string; p_user_id: string }
         Returns: Json

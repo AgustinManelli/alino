@@ -18,7 +18,7 @@ import type { TaskType } from "@/lib/schemas/app.types";
 import Link from "next/link";
 
 import { ConfigMenu } from "@/components/ui/ConfigMenu";
-import { TimeLimitBox } from "@/components/ui/time-limit-box";
+import { TimeLimitBox } from "@/components/ui/TimeLimitBox";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { playTaskCompletionSound } from "@/lib/utils/taskSound";
 import { linkifyWithIcon } from "@/utils/linkify";
@@ -35,7 +35,7 @@ import { isHtmlContent } from "@/components/ui/RichTextEditor/richTextUtils";
 
 import { InlineEditWrapper } from "./parts/InlineEditWrapper";
 import styles from "./TaskCard.module.css";
-import { ToolbarAnimated } from "../task-input/parts/ToolbarAnimated";
+import { ToolbarAnimated } from "../TaskInput/parts/ToolbarAnimated";
 
 import { Editor } from "@tiptap/react";
 

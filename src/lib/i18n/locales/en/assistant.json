@@ -12,7 +12,7 @@
   "sendError": "Error processing request with assistant.",
   "welcomeTitle": "Hello! I'm your Alino assistant",
   "welcomeDesc": "I can help you organize tasks, create lists, check your productivity, and manage your workspace.",
-  "thinking": "Alino is thinking...",
+  "thinking": "Typing...",
   "inputPlaceholder": "Type your query or request an action...",
   "send": "Send message",
   "conversations": "History",

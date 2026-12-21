@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import { TaskType } from "@/lib/schemas/app.types";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { TimeLimitBox } from "@/components/ui/time-limit-box";
+import { TimeLimitBox } from "@/components/ui/TimeLimitBox";
 import { ArrowLeft, Note } from "@/components/ui/icons/icons";
 import { WavyStrikethrough } from "@/components/ui/WavyStrikethrough";
 import { linkifyWithIcon } from "@/utils/linkify";
