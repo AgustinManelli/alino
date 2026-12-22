@@ -647,7 +647,6 @@
 .proactiveBubble {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
   z-index: 9998;
   display: flex;
   align-items: center;
@@ -665,9 +664,7 @@
   width: max-content;
   max-width: 280px;
   user-select: none;
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .proactiveBubbleOnLeft {
@@ -680,7 +677,6 @@
 
 .proactiveBubble:hover {
   border-color: var(--alino-secondary-color);
-  transform: translateY(calc(-50% - 1px));
 }
 
 .proactiveBubble::after {

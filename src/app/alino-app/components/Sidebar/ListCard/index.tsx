@@ -10,7 +10,11 @@ import {
   useCallback,
 } from "react";
 import { usePathname } from "next/navigation";
-import { useSortable } from "@dnd-kit/sortable";
+import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
+import {
+  draggable,
+  dropTargetForElements,
+} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -32,6 +36,12 @@ import { SidebarTooltip } from "@/components/ui/SidebarTooltip";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
+import {
+  computeSidebarDropEdge,
+  generateCleanDragPreview,
+  isSidebarDragData,
+  type SidebarDropEdge,
+} from "../DraggableBoard/utils/sidebarDnd";
 
 import { ListsType } from "@/lib/schemas/app.types";
 
@@ -85,7 +95,12 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
       (state) => {
         const currentList =
           state.lists.find((l) => l.list_id === list.list_id) ?? list;
-        return readTaskCount(currentList, state.tasks);
+        const payload = currentList?.list?.tasks;
+        if (Array.isArray(payload) && payload.length > 0) {
+          return payload[0].count;
+        }
+        const scopedTasks = state.tasksByList[list.list_id]?.tasks;
+        return readTaskCount(currentList, scopedTasks ?? state.tasks);
       },
       [list],
     ),
@@ -236,19 +251,84 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
     setEmoji(list.list.icon);
   });
 
-  const {
-    isDragging,
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({
-    id: list.list_id,
-    transition: { duration: 500, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
-    data: { type: "item", parentId: list.folder ?? null },
-    disabled: isMoreOptions || isNameChange || list.pinned,
+  const [isDragging, setIsDragging] = useState(false);
+  const [dropEdge, setDropEdge] = useState<SidebarDropEdge | null>(null);
+  const cardDragRef = useRef<HTMLDivElement | null>(null);
+  const previewDataRef = useRef({
+    label: listName,
+    accentColor: colorTemp,
+    count: taskCount,
+    compact: sidebarCollapsed && !isMobile,
   });
+  previewDataRef.current = {
+    label: listName,
+    accentColor: colorTemp,
+    count: taskCount,
+    compact: sidebarCollapsed && !isMobile,
+  };
+
+  const canDrag = !isMoreOptions && !isNameChange && !isSelectionMode && !list.pinned;
+
+  useEffect(() => {
+    const el = cardDragRef.current;
+    if (!el) return;
+
+    return combine(
+      draggable({
+        element: el,
+        canDrag: () => canDrag,
+        getInitialData: () => ({
+          kind: "list",
+          id: list.list_id,
+          parentFolderId: list.folder ?? null,
+        }),
+        onGenerateDragPreview: ({ nativeSetDragImage }) => {
+          const previewEl = (divRef.current?.querySelector("a") ?? el) as HTMLElement;
+          generateCleanDragPreview({
+            sourceElement: previewEl,
+            nativeSetDragImage,
+            ...previewDataRef.current,
+          });
+        },
+        onDragStart: () => setIsDragging(true),
+        onDrop: () => setIsDragging(false),
+      }),
+      dropTargetForElements({
+        element: el,
+        canDrop: ({ source }) => {
+          if (list.pinned) return false;
+          if (!isSidebarDragData(source.data)) return false;
+          if (source.data.kind === "list" && source.data.id === list.list_id) {
+            return false;
+          }
+          if (source.data.kind === "folder" && (inFolder || list.folder !== null)) {
+            return false;
+          }
+          return true;
+        },
+        getData: ({ input, element }) => {
+          const rect = element.getBoundingClientRect();
+          const edge = computeSidebarDropEdge(input.clientY, rect, false);
+          return {
+            kind: "list",
+            id: list.list_id,
+            parentFolderId: list.folder ?? null,
+            edge,
+          };
+        },
+        onDragEnter: ({ self }) => {
+          const edge = self.data.edge;
+          setDropEdge(edge === "top" || edge === "bottom" ? edge : null);
+        },
+        onDrag: ({ self }) => {
+          const edge = self.data.edge;
+          setDropEdge(edge === "top" || edge === "bottom" ? edge : null);
+        },
+        onDragLeave: () => setDropEdge(null),
+        onDrop: () => setDropEdge(null),
+      }),
+    );
+  }, [canDrag, inFolder, list.folder, list.list_id, list.pinned]);
 
   const isActive = pathname === `/alino-app/${list.list_id}`;
   const isPending = pendingListId === list.list_id;
@@ -256,20 +336,14 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
 
   const style = useMemo<CSSProperties>(
     () => ({
-      transform: `translate3d(${transform?.x || 0}px, ${transform?.y || 0}px, 0)`,
-      transition,
-      pointerEvents: isDragging ? "none" : "auto",
-      zIndex: isDragging ? 99 : 1,
-      opacity: isDragging ? 0.3 : 1,
+      opacity: isDragging ? 0.35 : 1,
       backgroundColor:
         isCurrentOrPending || isMoreOptions || isNameChange
           ? "var(--background-over-container)"
           : "transparent",
     }),
-    [transform, transition, isDragging, isCurrentOrPending, isMoreOptions, isNameChange],
+    [isDragging, isCurrentOrPending, isMoreOptions, isNameChange],
   );
-
-  if (!list?.list) return null;
 
   const { canDelete, canEdit, isNotOwner } = useMemo(() => {
     const role = list.role;
@@ -355,12 +429,16 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
     list,
   ]);
 
-  const card = (
-    <div ref={setNodeRef} className={styles.allContainer}>
+  if (!list?.list) return null;
 
-      <div {...attributes} {...listeners} ref={divRef}>
+  const card = (
+    <div ref={cardDragRef} className={styles.allContainer}>
+      {dropEdge === "top" && <div className={styles.dropIndicatorTop} />}
+      {dropEdge === "bottom" && <div className={styles.dropIndicatorBottom} />}
+      <div ref={divRef}>
         <Link
           data-list-id={list.list_id}
+          draggable={false}
           className={`${styles.container}${isSelectionMode ? " " + styles.selectionMode : ""}${isFocused ? " alino-entity-focused" : ""}`}
           data-in-folder={inFolder || !!list.folder}
           href={isSelectionMode || isNameChange || isDragging ? "#" : `/alino-app/${list.list_id}`}

@@ -9,11 +9,11 @@ import { variants } from "../animations/variants";
 
 export function RootItems({
   items,
-  draggedItem,
+  isDraggingAny,
   animations,
 }: {
   items: NormalizedItem[];
-  draggedItem: NormalizedItem | null;
+  isDraggingAny: boolean;
   animations: boolean;
 }) {
   return (
@@ -24,7 +24,7 @@ export function RootItems({
           return (
             <motion.div
               custom={index < 10 ? index : 0}
-              layout={draggedItem ? false : items.length < 15}
+              layout={isDraggingAny ? false : items.length < 15 ? "position" : false}
               variants={animations ? variants : undefined}
               initial="initial"
               animate="visible"
@@ -35,8 +35,7 @@ export function RootItems({
               <SortableFolder
                 folder={folder}
                 lists={item.childrens}
-                isDragging={!!draggedItem}
-                dropAllowed={draggedItem?.kind === "list"}
+                isDragging={isDraggingAny}
               />
             </motion.div>
           );
@@ -44,12 +43,8 @@ export function RootItems({
         const list = item.data as ListsType;
         return (
           <motion.div
-            // layoutId={`list-card-transition-${list.list_id}`}
-            layoutId={
-              draggedItem ? undefined : `list-card-transition-${list.list_id}`
-            }
             custom={index < 10 ? index : 0}
-            layout={draggedItem ? false : items.length < 15}
+            layout={isDraggingAny ? false : items.length < 15 ? "position" : false}
             variants={animations ? variants : undefined}
             initial="initial"
             animate="visible"

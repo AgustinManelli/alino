@@ -385,37 +385,43 @@ export const getPaginatedLists = async (
   }
 };
 
+const MoveRankSchema = z.string().trim().min(1).max(128);
+const NullableUuidSchema = z.string().uuid().nullable();
+
 export const updateIndexList = async (
   list_id: string,
   folder_id: string | null,
   rank: string
 ) => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const listIdValidation = z.string().uuid().safeParse(list_id);
+    const folderIdValidation = NullableUuidSchema.safeParse(folder_id);
+    const rankValidation = MoveRankSchema.safeParse(rank);
 
-    const updatePayload: {
-      folder: string | null;
-      rank: string;
-      pinned?: boolean;
-    } = {
-      folder: folder_id,
-      rank: rank,
-    };
-
-    if (folder_id !== null) {
-      updatePayload.pinned = false;
+    if (
+      !listIdValidation.success ||
+      !folderIdValidation.success ||
+      !rankValidation.success
+    ) {
+      return { error: "INVALID_ARGUMENT" };
     }
 
-    const { data, error } = await supabase
-      .from("list_memberships")
-      .update(updatePayload)
-      .eq("list_id", list_id)
-      .eq("user_id", user.id);
+    const { supabase } = await getAuthenticatedSupabaseClient();
+
+    const { data, error } = await supabase.rpc("move_sidebar_item", {
+      p_kind: "list",
+      p_id: listIdValidation.data,
+      p_target_folder_id: folderIdValidation.data,
+      p_new_rank: rankValidation.data,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo actualizar la lista. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "MOVE_LIST_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "MOVE_LIST_FAILED" };
     }
 
     return { data };
@@ -430,18 +436,29 @@ export const updateIndexList = async (
 
 export const updateIndexFolder = async (folder_id: string, rank: string) => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const folderIdValidation = z.string().uuid().safeParse(folder_id);
+    const rankValidation = MoveRankSchema.safeParse(rank);
 
-    const { data, error } = await supabase
-      .from("list_folders")
-      .update({ rank })
-      .eq("folder_id", folder_id)
-      .eq("user_id", user.id);
+    if (!folderIdValidation.success || !rankValidation.success) {
+      return { error: "INVALID_ARGUMENT" };
+    }
+
+    const { supabase } = await getAuthenticatedSupabaseClient();
+
+    const { data, error } = await supabase.rpc("move_sidebar_item", {
+      p_kind: "folder",
+      p_id: folderIdValidation.data,
+      p_target_folder_id: null,
+      p_new_rank: rankValidation.data,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo actualizar la carpeta. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "MOVE_FOLDER_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "MOVE_FOLDER_FAILED" };
     }
 
     return { data };
@@ -574,26 +591,32 @@ export const updatePinnedFolder = async (
   rank?: string | null
 ) => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
-    const now = new Date().toISOString();
-    const updatePayload: { pinned: boolean; rank?: string; updated_at: string } = {
-      pinned,
-      updated_at: now,
-    };
-    if (rank !== undefined && rank !== null) {
-      updatePayload.rank = rank;
+    const idValidation = z.string().uuid().safeParse(folder_id);
+    if (!idValidation.success) {
+      return { error: "INVALID_ARGUMENT" };
     }
-    const { data, error } = await supabase
-      .from("list_folders")
-      .update(updatePayload)
-      .eq("folder_id", folder_id)
-      .eq("user_id", user.id);
+    if (rank !== undefined && rank !== null) {
+      const rankValidation = MoveRankSchema.safeParse(rank);
+      if (!rankValidation.success) {
+        return { error: "INVALID_ARGUMENT" };
+      }
+    }
+
+    const { supabase } = await getAuthenticatedSupabaseClient();
+    const { data, error } = await supabase.rpc("toggle_sidebar_item_pin", {
+      p_kind: "folder",
+      p_id: idValidation.data,
+      p_pinned: pinned,
+      p_new_rank: rank ?? null,
+    });
 
     if (error) {
-      throw new Error(
-        error.message ||
-        "No se pudo actualizar el estado de fijado de la carpeta."
-      );
+      return { error: "PIN_FOLDER_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "PIN_FOLDER_FAILED" };
     }
 
     return { data };
@@ -663,24 +686,26 @@ export const insertFolder = async (
     });
 
     if (!validation.success) {
-      return { error: validation.error.errors[0].message };
+      return { error: "INVALID_ARGUMENT" };
     }
 
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { data, error } = await supabase.from("list_folders").insert({
-      folder_id: validation.data.folder_id,
-      user_id: user.id,
-      folder_name: validation.data.folder_name,
-      folder_color: validation.data.folder_color ?? "#87189d",
-      index: validation.data.index,
-      rank: validation.data.rank,
+    const { data, error } = await supabase.rpc("create_folder", {
+      p_folder_id: validation.data.folder_id,
+      p_folder_name: validation.data.folder_name,
+      p_folder_color: validation.data.folder_color ?? "#87189d",
+      p_index: validation.data.index,
+      p_rank: validation.data.rank,
     });
 
     if (error) {
-      throw new Error(
-        "No se pudo insertar la carpeta. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "CREATE_FOLDER_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "CREATE_FOLDER_FAILED" };
     }
 
     return { data: data ?? null };
@@ -697,20 +722,22 @@ export const deleteList = async (list_id: string) => {
   try {
     const idValidation = z.string().uuid().safeParse(list_id);
     if (!idValidation.success) {
-      return { error: "ID de lista inválida." };
+      return { error: "INVALID_ARGUMENT" };
     }
 
     const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { error } = await supabase
-      .from("lists")
-      .delete()
-      .eq("list_id", idValidation.data);
+    const { data, error } = await supabase.rpc("delete_list", {
+      p_list_id: idValidation.data,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo eliminar la lista. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "DELETE_LIST_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "DELETE_LIST_FAILED" };
     }
   } catch (error: unknown) {
     if (error instanceof Error) {
@@ -725,20 +752,22 @@ export const deleteFolder = async (folder_id: string) => {
   try {
     const idValidation = z.string().uuid().safeParse(folder_id);
     if (!idValidation.success) {
-      return { error: "ID de carpeta inválida." };
+      return { error: "INVALID_ARGUMENT" };
     }
 
     const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { error } = await supabase
-      .from("list_folders")
-      .delete()
-      .eq("folder_id", idValidation.data);
+    const { data, error } = await supabase.rpc("delete_folder_keep_lists", {
+      p_folder_id: idValidation.data,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo eliminar la carpeta. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "DELETE_FOLDER_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "DELETE_FOLDER_FAILED" };
     }
   } catch (error: unknown) {
     if (error instanceof Error) {
@@ -784,18 +813,24 @@ export const deleteFolderWithContents = async (
 
 export const leaveList = async (list_id: string) => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const idValidation = z.string().uuid().safeParse(list_id);
+    if (!idValidation.success) {
+      return { error: "INVALID_ARGUMENT" };
+    }
 
-    const { error } = await supabase
-      .from("list_memberships")
-      .delete()
-      .eq("list_id", list_id)
-      .eq("user_id", user.id);
+    const { supabase } = await getAuthenticatedSupabaseClient();
+
+    const { data, error } = await supabase.rpc("leave_list", {
+      p_list_id: idValidation.data,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo salir de la lista. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "LEAVE_LIST_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "LEAVE_LIST_FAILED" };
     }
   } catch (error: unknown) {
     if (error instanceof Error) {
@@ -821,24 +856,25 @@ export const updateDataList = async (
     });
 
     if (!validation.success) {
-      return { error: validation.error.errors[0].message };
+      return { error: "INVALID_ARGUMENT" };
     }
 
     const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { data, error } = await supabase
-      .from("lists")
-      .update({
-        list_name: validation.data.list_name,
-        color: validation.data.color ?? "#87189d",
-        icon: validation.data.icon ?? null,
-      })
-      .eq("list_id", validation.data.list_id);
+    const { data, error } = await supabase.rpc("update_list_details", {
+      p_list_id: validation.data.list_id,
+      p_list_name: validation.data.list_name,
+      p_color: validation.data.color ?? "#87189d",
+      p_icon: validation.data.icon ?? null,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo actualizar la lista. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "UPDATE_LIST_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "UPDATE_LIST_FAILED" };
     }
 
     return { data };
@@ -864,23 +900,24 @@ export const updateDataFolder = async (
     });
 
     if (!validation.success) {
-      return { error: validation.error.errors[0].message };
+      return { error: "INVALID_ARGUMENT" };
     }
 
     const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { data, error } = await supabase
-      .from("list_folders")
-      .update({
-        folder_name: validation.data.folder_name,
-        folder_color: validation.data.folder_color,
-      })
-      .eq("folder_id", validation.data.folder_id);
+    const { data, error } = await supabase.rpc("update_folder_details", {
+      p_folder_id: validation.data.folder_id,
+      p_folder_name: validation.data.folder_name,
+      p_folder_color: validation.data.folder_color ?? null,
+    });
 
     if (error) {
-      throw new Error(
-        "No se pudo actualizar la carpeta. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "UPDATE_FOLDER_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "UPDATE_FOLDER_FAILED" };
     }
 
     return { data };
@@ -896,34 +933,44 @@ export const updateDataFolder = async (
 export const updatePinnedList = async (
   list_id: string,
   pinned: boolean,
-  index: number | null,
+  _index: number | null,
   rank?: string
 ) => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const listIdValidation = z.string().uuid().safeParse(list_id);
+    if (!listIdValidation.success) {
+      return { error: "INVALID_ARGUMENT" };
+    }
 
-    const updatePayload = pinned
-      ? { pinned, folder: null as string | null }
-      : { pinned, index: index ?? undefined, ...(rank ? { rank } : {}) };
+    if (rank !== undefined) {
+      const rankValidation = MoveRankSchema.safeParse(rank);
+      if (!rankValidation.success) {
+        return { error: "INVALID_ARGUMENT" };
+      }
+    }
 
-    const { data, error } = await supabase
-      .from("list_memberships")
-      .update(updatePayload)
-      .eq("list_id", list_id)
-      .eq("user_id", user.id)
-      .select();
+    const { supabase } = await getAuthenticatedSupabaseClient();
+
+    const { data, error } = await supabase.rpc("toggle_sidebar_item_pin", {
+      p_kind: "list",
+      p_id: listIdValidation.data,
+      p_pinned: pinned,
+      p_new_rank: rank ?? null,
+    });
 
     if (error) {
-      throw new Error(
-        error.message ||
-        "No se pudo actualizar la lista. Intentalo nuevamente o contacta con soporte."
-      );
+      return { error: "PIN_LIST_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "PIN_LIST_FAILED" };
     }
 
     return { data };
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
-      return { error: error.errors[0].message };
+      return { error: "INVALID_ARGUMENT" };
     }
 
     if (error instanceof Error) {
@@ -936,15 +983,17 @@ export const updatePinnedList = async (
 
 export const deleteAllLists = async () => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const { supabase } = await getAuthenticatedSupabaseClient();
 
-    const { data, error } = await supabase
-      .from("lists")
-      .delete()
-      .eq("owner_id", user.id);
+    const { data, error } = await supabase.rpc("delete_all_owned_lists");
 
     if (error) {
-      throw new Error("Failed to delete all lists. Please try again later.");
+      return { error: "DELETE_ALL_LISTS_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "DELETE_ALL_LISTS_FAILED" };
     }
 
     return { data };
@@ -1190,31 +1239,42 @@ export const deleteMultipleItems = async (
   folderOptions: { folderId: string; option: "keep_lists" | "delete_contents" }[]
 ): Promise<{ success?: boolean; error?: string }> => {
   try {
-    const { supabase, user } = await getAuthenticatedSupabaseClient();
+    const listIdsValidation = z.array(z.string().uuid()).safeParse(listIds);
+    const foldersValidation = z
+      .array(
+        z.object({
+          folderId: z.string().uuid(),
+          option: z.enum(["keep_lists", "delete_contents"]),
+        }),
+      )
+      .safeParse(folderOptions);
 
-    for (const { folderId, option } of folderOptions) {
-      if (option === "delete_contents") {
-        const { error } = await supabase.rpc("delete_folder_with_lists", {
-          p_folder_id: folderId,
-        });
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from("list_folders")
-          .delete()
-          .eq("folder_id", folderId)
-          .eq("user_id", user.id);
-        if (error) throw error;
-      }
+    if (!listIdsValidation.success || !foldersValidation.success) {
+      return { error: "INVALID_ARGUMENT" };
     }
 
-    if (listIds.length > 0) {
-      const { error } = await supabase
-        .from("lists")
-        .delete()
-        .in("list_id", listIds)
-        .eq("owner_id", user.id);
-      if (error) throw error;
+    const foldersKeepLists = foldersValidation.data
+      .filter((f) => f.option === "keep_lists")
+      .map((f) => f.folderId);
+    const foldersDeleteContents = foldersValidation.data
+      .filter((f) => f.option === "delete_contents")
+      .map((f) => f.folderId);
+
+    const { supabase } = await getAuthenticatedSupabaseClient();
+
+    const { data, error } = await supabase.rpc("delete_sidebar_items", {
+      p_list_ids: listIdsValidation.data,
+      p_folders_keep_lists: foldersKeepLists,
+      p_folders_delete_contents: foldersDeleteContents,
+    });
+
+    if (error) {
+      return { error: "DELETE_ITEMS_FAILED" };
+    }
+
+    const payload = data as { success?: boolean; code?: string } | null;
+    if (!payload?.success) {
+      return { error: payload?.code ?? "DELETE_ITEMS_FAILED" };
     }
 
     return { success: true };

@@ -5,7 +5,6 @@ import { ListCard } from "../../ListCard";
 import { SortableFolder } from "../../Folders/sortable-folder";
 import type { ListsType, FolderType } from "@/lib/schemas/app.types";
 import type { PinnedItem } from "../hooks/useCombinedItems";
-import type { NormalizedItem } from "../utils/types";
 import { compareRanks } from "@/lib/lexorank";
 import { variants } from "../animations/variants";
 
@@ -14,14 +13,14 @@ export function PinnedLists({
   pinned = [],
   pinnedFolders = [],
   allLists = [],
-  draggedItem,
+  isDraggingAny = false,
   animations,
 }: {
   pinnedItems?: PinnedItem[];
   pinned?: ListsType[];
   pinnedFolders?: FolderType[];
   allLists?: ListsType[];
-  draggedItem?: NormalizedItem | null;
+  isDraggingAny?: boolean;
   animations: boolean;
 }) {
   const itemsToRender: PinnedItem[] =
@@ -63,8 +62,7 @@ export function PinnedLists({
               <SortableFolder
                 folder={folder}
                 lists={folderLists}
-                isDragging={!!draggedItem}
-                dropAllowed={draggedItem?.kind === "list"}
+                isDragging={isDraggingAny}
               />
             </motion.div>
           );
@@ -90,18 +88,19 @@ export function PinnedLists({
       {hasPinned && (
         <motion.div
           layout="position"
-          initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+          initial={{ opacity: 0, height: 0 }}
           animate={{
             opacity: 1,
             height: 2,
             backgroundPosition: ["200% center", "0% center"],
           }}
-          exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+          exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.2 }}
           id="separator"
           style={{
             width: "100%",
-            background: `linear-gradient(to right,var(--hover-over-container) 80%, var(--border-container-color) 100%) 0% center / 200% no-repeat`,
+            background:
+              "linear-gradient(to right, var(--hover-over-container) 80%, var(--border-container-color) 100%) 0% center / 200% no-repeat",
             backgroundSize: "200% auto",
           }}
         />

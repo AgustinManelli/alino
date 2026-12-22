@@ -9,6 +9,7 @@ export type TaskCountPayload = [{ count: number }];
 export type MembershipCountPayload = [{ count: number }];
 
 export type ListsType = MembershipRow & {
+  pinned_at?: string | null;
   list: ListsRow & { tasks?: TaskCountPayload };
 };
 
@@ -52,6 +53,7 @@ export type InvitationRow =
   Database["public"]["Tables"]["list_invitations"]["Row"];
 
 export type FolderType = Database["public"]["Tables"]["list_folders"]["Row"] & {
+  pinned_at?: string | null;
   memberships?: MembershipCountPayload;
   max_rank?: string | null;
 };

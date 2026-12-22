@@ -97,15 +97,10 @@ export function useCombinedItems(lists: ListsType[], folders: FolderType[]) {
       });
 
     const getPinnedTime = (item: ListsType | FolderType): number => {
-      const itemAny = item as Record<string, unknown>;
-      const dateStr =
-        (itemAny.pinned_at as string | undefined) ||
-        item.updated_at ||
-        (item as FolderType).created_at ||
-        (item as ListsType).shared_since;
+      const dateStr = item.pinned_at;
       if (!dateStr) return 0;
       const time = new Date(dateStr).getTime();
-      return isNaN(time) ? 0 : time;
+      return Number.isNaN(time) ? 0 : time;
     };
 
     return [...pLists, ...pFolders].sort((a, b) => {

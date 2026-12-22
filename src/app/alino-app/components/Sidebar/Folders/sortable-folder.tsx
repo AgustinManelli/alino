@@ -9,12 +9,11 @@ import React, {
   memo,
 } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { useDndMonitor, useDroppable } from "@dnd-kit/core";
+import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+  draggable,
+  dropTargetForElements,
+} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 
 import { useTodoDataStore } from "@/store/useTodoDataStore";
 import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
@@ -26,6 +25,12 @@ import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
+import {
+  computeSidebarDropEdge,
+  generateCleanDragPreview,
+  isSidebarDragData,
+  type SidebarDropEdge,
+} from "../DraggableBoard/utils/sidebarDnd";
 
 import { ListCard } from "../ListCard";
 import { ConfigMenu } from "@/components/ui/ConfigMenu";
@@ -59,14 +64,12 @@ interface SortableFolderProps {
   folder: FolderType;
   lists: ListsType[] | null;
   isDragging?: boolean;
-  dropAllowed?: boolean;
 }
 
 export const SortableFolder = memo(function SortableFolder({
   folder,
   lists,
   isDragging = false,
-  dropAllowed = true,
 }: SortableFolderProps) {
   const [open, setOpen] = useState<boolean>(false);
   const [isNameChange, setIsNameChange] = useState<boolean>(false);
@@ -135,8 +138,9 @@ export const SortableFolder = memo(function SortableFolder({
     [sortedLists]
   );
 
-  const isHoveringRef = useRef(false);
-  const [containsOver, setContainsOver] = useState(false);
+  const [isCurrentlyDraggingThis, setIsCurrentlyDraggingThis] = useState(false);
+  const [dropEdge, setDropEdge] = useState<SidebarDropEdge | null>(null);
+  const folderNodeRef = useRef<HTMLDivElement | null>(null);
 
   const { updatePinnedFolder } = useUpdatePinnedFolder();
   const { insertList } = useInsertList();
@@ -242,87 +246,100 @@ export const SortableFolder = memo(function SortableFolder({
     "ignore-sidebar-close"
   );
 
-  useDndMonitor({
-    onDragOver: (event) => {
-      const isOver = event.over?.id === `folder-${folder.folder_id}-dropzone`;
-      if (isOver && !isHoveringRef.current) {
-        isHoveringRef.current = true;
-        setContainsOver(true);
-      } else if (!isOver && isHoveringRef.current) {
-        isHoveringRef.current = false;
-        setContainsOver(false);
-      }
-    },
-    onDragEnd: () => {
-      isHoveringRef.current = false;
-      setContainsOver(false);
-    },
-    onDragCancel: () => {
-      isHoveringRef.current = false;
-      setContainsOver(false);
-    },
+  const canDragFolder = !isNameChange && !isSelectionMode && !folder.pinned;
+  const folderPreviewDataRef = useRef({
+    label: folder.folder_name,
+    accentColor: colorTemp,
+    count: listsCount,
+    compact: sidebarCollapsed && !isMobile,
   });
-
-  const {
-    attributes,
-    listeners,
-    setNodeRef: setSortableNodeRef,
-    transform,
-    transition,
-    isDragging: isCurrentlyDraggingThis,
-  } = useSortable({
-    id: folder.folder_id,
-    disabled: isNameChange || isSelectionMode || folder.pinned,
-    data: {
-      type: "folder",
-      item: folder,
-    },
-  });
-
-  const { setNodeRef: setDroppableNodeRef } = useDroppable({
-    id: `folder-${folder.folder_id}-dropzone`,
-    data: {
-      type: "folder-dropzone",
-      accepts: ["item"],
-      folderId: folder.folder_id,
-    },
-  });
-
-
-
-  const dynamicStyle = useMemo(() => {
-    let borderColor = "var(--border-container-color)";
-    if (containsOver && !isCurrentlyDraggingThis) {
-      borderColor = dropAllowed ? "#3ebb00" : "#ef4444";
-    }
-
-    return {
-      transform: `translate3d(${transform?.x || 0}px, ${transform?.y || 0}px, 0)`,
-      transition: isCurrentlyDraggingThis || transform ? transition : undefined,
-      pointerEvents: (isCurrentlyDraggingThis ? "none" : "auto") as React.CSSProperties["pointerEvents"],
-      zIndex: isCurrentlyDraggingThis ? 99 : 1,
-      opacity: isCurrentlyDraggingThis ? 0.3 : 1,
-      border: `1px solid ${borderColor}`,
-      "--bgColor": colorTemp ?? "transparent",
-    };
-  }, [
-    transform,
-    transition,
-    isCurrentlyDraggingThis,
-    dropAllowed,
-    containsOver,
-    colorTemp,
-  ]);
+  folderPreviewDataRef.current = {
+    label: folder.folder_name,
+    accentColor: colorTemp,
+    count: listsCount,
+    compact: sidebarCollapsed && !isMobile,
+  };
 
   useEffect(() => {
-    if (!containsOver || isCurrentlyDraggingThis) return;
+    const headerEl = divRef.current;
+    const containerEl = folderNodeRef.current;
+    if (!headerEl || !containerEl) return;
 
-    const timer = setTimeout(() => {
-      setOpen(true);
-    }, 500);
+    return combine(
+      draggable({
+        element: headerEl,
+        canDrag: () => canDragFolder,
+        getInitialData: () => ({
+          kind: "folder",
+          id: folder.folder_id,
+          parentFolderId: null,
+        }),
+        onGenerateDragPreview: ({ nativeSetDragImage }) => {
+          generateCleanDragPreview({
+            sourceElement: headerEl,
+            nativeSetDragImage,
+            ...folderPreviewDataRef.current,
+          });
+        },
+        onDragStart: () => setIsCurrentlyDraggingThis(true),
+        onDrop: () => setIsCurrentlyDraggingThis(false),
+      }),
+      dropTargetForElements({
+        element: headerEl,
+        canDrop: ({ source }) => {
+          if (folder.pinned) return false;
+          if (!isSidebarDragData(source.data)) return false;
+          if (source.data.kind === "folder" && source.data.id === folder.folder_id) {
+            return false;
+          }
+          return true;
+        },
+        getData: ({ source, input, element }) => {
+          const rect = element.getBoundingClientRect();
+          const allowInside =
+            isSidebarDragData(source.data) && source.data.kind === "list";
+          const edge = computeSidebarDropEdge(input.clientY, rect, allowInside);
+          return {
+            kind: "folder",
+            id: folder.folder_id,
+            parentFolderId: null,
+            edge,
+          };
+        },
+        onDragEnter: ({ self }) => {
+          const edge = self.data.edge;
+          setDropEdge(
+            edge === "top" || edge === "bottom" || edge === "inside"
+              ? edge
+              : null,
+          );
+        },
+        onDrag: ({ self }) => {
+          const edge = self.data.edge;
+          setDropEdge(
+            edge === "top" || edge === "bottom" || edge === "inside"
+              ? edge
+              : null,
+          );
+        },
+        onDragLeave: () => setDropEdge(null),
+        onDrop: () => setDropEdge(null),
+      }),
+    );
+  }, [canDragFolder, folder.folder_id, folder.pinned]);
 
-    return () => clearTimeout(timer);
-  }, [containsOver, isCurrentlyDraggingThis]);
+  const dynamicStyle = useMemo(() => {
+    const borderColor =
+      dropEdge === "inside" && !isCurrentlyDraggingThis
+        ? "var(--alino-secondary-color)"
+        : "var(--border-container-color)";
+
+    return {
+      opacity: isCurrentlyDraggingThis ? 0.35 : 1,
+      border: `1px solid ${borderColor}`,
+      "--bgColor": colorTemp ?? "transparent",
+    } as React.CSSProperties;
+  }, [isCurrentlyDraggingThis, dropEdge, colorTemp]);
 
   const handleDeleteWithContents = useCallback(async () => {
     deleteFolderWithContents(folder.folder_id);
@@ -447,26 +464,20 @@ export const SortableFolder = memo(function SortableFolder({
   );
 
   const folderContent = (
-    <div
-      ref={setSortableNodeRef}
-      data-folder-id={folder.folder_id}
-      data-folder-container="true"
-      className={`${styles.folderContainer}${isFocused ? " alino-entity-focused" : ""}`}
-      style={dynamicStyle}
-      data-open={open}
-    >
+    <div className={styles.folderWrapper}>
+      {dropEdge === "top" && <div className={styles.dropIndicatorTop} />}
+      {dropEdge === "bottom" && <div className={styles.dropIndicatorBottom} />}
       <div
-        id={`folder-${folder.folder_id}-dropzone`}
-        ref={setDroppableNodeRef}
-        data-dropzone="folder"
-        className={styles.folderDropOverlay}
-        style={{ pointerEvents: isDragging ? "auto" : "none" }}
-      />
+        ref={folderNodeRef}
+        data-folder-id={folder.folder_id}
+        data-folder-container="true"
+        className={`${styles.folderContainer}${isFocused ? " alino-entity-focused" : ""}`}
+        style={dynamicStyle}
+        data-open={open}
+      >
 
       <motion.div
         className={styles.folderHeader}
-        {...listeners}
-        {...attributes}
         ref={divRef}
         onClick={toggleOpen}
       >
@@ -570,11 +581,7 @@ export const SortableFolder = memo(function SortableFolder({
             }`}
           style={{ maxHeight: sidebarCollapsed ? "260px" : "290px" }}
         >
-          <SortableContext
-            items={listIds || []}
-            strategy={verticalListSortingStrategy}
-          >
-            <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait">
               <motion.div
                 key="content"
                 initial={{ opacity: 0 }}
@@ -666,10 +673,10 @@ export const SortableFolder = memo(function SortableFolder({
                   )}
                   <div className={styles.sentinel} />
                 </motion.div>
-            </AnimatePresence>
-          </SortableContext>
+          </AnimatePresence>
         </motion.div>
       )}
+      </div>
     </div>
   );
 

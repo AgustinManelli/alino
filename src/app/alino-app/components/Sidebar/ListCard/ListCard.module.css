@@ -2,6 +2,31 @@
   width: 100%;
 }
 
+.allContainer {
+  position: relative;
+  width: 100%;
+}
+
+.dropIndicatorTop,
+.dropIndicatorBottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 5px;
+  background-color: var(--alino-secondary-color);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.dropIndicatorTop {
+  top: -4px;
+}
+
+.dropIndicatorBottom {
+  bottom: -4px;
+}
+
 .container {
   position: relative;
   overflow: hidden;
@@ -12,6 +37,8 @@
   justify-content: flex-start;
   align-items: center;
   padding: 7px 10px;
+  user-select: none;
+  -webkit-user-drag: none;
   /* gap: 7px; */
   transition: background-color 0.3s ease-in-out, height 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   content-visibility: auto;

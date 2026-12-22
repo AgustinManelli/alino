@@ -87,10 +87,20 @@ export const ProactiveBubble = ({
               : styles.proactiveBubbleOnLeft
           }`}
           data-assistant-ignore-outside="true"
-          initial={{ opacity: 0, scale: 0.9, x: side === "right" ? -12 : 12 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          exit={{ opacity: 0, scale: 0.9, x: side === "right" ? -12 : 12 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          initial={{
+            opacity: 0,
+            scale: 0.92,
+            x: side === "right" ? -12 : 12,
+            y: "-50%",
+          }}
+          animate={{ opacity: 1, scale: 1, x: 0, y: "-50%" }}
+          exit={{
+            opacity: 0,
+            scale: 0.92,
+            x: side === "right" ? -12 : 12,
+            y: "-50%",
+          }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           onClick={onOpenChat}
         >
           <div className={styles.proactiveBubbleIcon}>

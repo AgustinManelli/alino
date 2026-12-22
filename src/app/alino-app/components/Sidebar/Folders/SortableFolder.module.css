@@ -1,3 +1,28 @@
+.folderWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.dropIndicatorTop,
+.dropIndicatorBottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 5px;
+  background-color: var(--alino-secondary-color);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.dropIndicatorTop {
+  top: -4px;
+}
+
+.dropIndicatorBottom {
+  bottom: -4px;
+}
+
 .folderContainer {
   position: relative;
   border-radius: 15px;
@@ -359,46 +384,7 @@
 
 .folderContainer {
   border: 1px solid var(--border-container-color);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.folderContainer[data-drag-hover="success"] {
-  border-color: hsl(142, 70%, 45%) !important;
-  background-color: hsla(142, 70%, 45%, 0.03) !important;
-  box-shadow: 0 0 12px hsla(142, 70%, 45%, 0.15);
-}
-
-.folderContainer[data-drag-hover="error"] {
-  border-color: hsl(350, 80%, 60%) !important;
-  background-color: hsla(350, 80%, 60%, 0.03) !important;
-  box-shadow: 0 0 12px hsla(350, 80%, 60%, 0.15);
-}
-
-.dropIndicatorLine {
-  height: 3px;
-  width: 100%;
-  background: linear-gradient(90deg, #87189d 0%, #3ebb00 100%);
-  border-radius: 4px;
-  margin: 3px 0;
-  box-shadow: 0 0 10px rgba(62, 187, 0, 0.6);
-  animation: pulseDropIndicator 1.2s infinite ease-in-out;
-}
-
-@keyframes pulseDropIndicator {
-  0% {
-    opacity: 0.7;
-    transform: scaleY(0.9);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scaleY(1.3);
-  }
-
-  100% {
-    opacity: 0.7;
-    transform: scaleY(0.9);
-  }
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 @media only screen and (min-width: 851px) {
