@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/icons/icons";
 import { useUserPreferencesStore } from "@/store/useUserPreferencesStore";
 import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
+import { useFloatingLayerStore } from "@/store/useFloatingLayerStore";
 import {
   useKeyboardShortcuts,
   formatShortcutDisplay,
@@ -43,6 +44,8 @@ interface Props {
 export function ConfigModal({ handleCloseConfig }: Props) {
   const [activeTab, setActiveTab] = useState<ConfigTab>("appearance");
   const isMobile = usePlatformInfoStore((state) => state.isMobile);
+  const floatingCorner = useFloatingLayerStore((state) => state.corner);
+  const setFloatingCorner = useFloatingLayerStore((state) => state.setCorner);
 
   const { theme, setTheme } = useTheme();
 
@@ -457,26 +460,51 @@ Versión: v0.1.0 (pre-alpha)`;
               />
 
               {!isMobile && (
-                <SectionContainer
-                  sectionTitle="Barra lateral"
-                  sectionDescription="Posiciona la barra lateral en el lado izquierdo o derecho de la pantalla."
-                  configElements={[
-                    {
-                      text: <>Ubicación en la derecha</>,
-                      elementAction: (
-                        <Switch
-                          value={sidebarPosition === "right"}
-                          action={() =>
-                            setSidebarPosition(
-                              sidebarPosition === "left" ? "right" : "left",
-                            )
-                          }
-                          width={40}
-                        />
-                      ),
-                    },
-                  ]}
-                />
+                <>
+                  <SectionContainer
+                    sectionTitle="Barra lateral"
+                    sectionDescription="Posiciona la barra lateral en el lado izquierdo o derecho de la pantalla."
+                    configElements={[
+                      {
+                        text: <>Ubicación en la derecha</>,
+                        elementAction: (
+                          <Switch
+                            value={sidebarPosition === "right"}
+                            action={() =>
+                              setSidebarPosition(
+                                sidebarPosition === "left" ? "right" : "left",
+                              )
+                            }
+                            width={40}
+                          />
+                        ),
+                      },
+                    ]}
+                  />
+
+                  <SectionContainer
+                    sectionTitle="Elementos flotantes"
+                    sectionDescription="Posiciona el asistente de IA y el temporizador flotante en la esquina inferior izquierda o derecha."
+                    configElements={[
+                      {
+                        text: <>Ubicación en la derecha</>,
+                        elementAction: (
+                          <Switch
+                            value={floatingCorner === "bottom-right"}
+                            action={() =>
+                              setFloatingCorner(
+                                floatingCorner === "bottom-right"
+                                  ? "bottom-left"
+                                  : "bottom-right",
+                              )
+                            }
+                            width={40}
+                          />
+                        ),
+                      },
+                    ]}
+                  />
+                </>
               )}
 
               <SectionContainer

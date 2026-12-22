@@ -59,6 +59,7 @@ export function useEntityNavigator() {
 
         if (isMobile) {
           setNavbarStatus(false);
+          window.dispatchEvent(new CustomEvent("alino-close-assistant-chat"));
         }
 
         if (parentFolderId) {
@@ -82,6 +83,7 @@ export function useEntityNavigator() {
 
         if (isMobile) {
           setNavbarStatus(true);
+          window.dispatchEvent(new CustomEvent("alino-close-assistant-chat"));
         } else {
           setSidebarCollapsed(false);
         }
@@ -98,6 +100,7 @@ export function useEntityNavigator() {
       if (entity.kind === "folder") {
         if (isMobile) {
           setNavbarStatus(true);
+          window.dispatchEvent(new CustomEvent("alino-close-assistant-chat"));
         } else {
           setSidebarCollapsed(false);
         }

@@ -14,6 +14,7 @@ import { StreakSection } from "./components/StreakSection";
 import { ShopSection } from "./components/ShopSection";
 import { AchievementsSection } from "./components/AchievementsSection";
 import { CompanionOverlayHost } from "./components/CompanionOverlayHost";
+import { FloatingLayer } from "./components/FloatingLayer";
 import { useAchievementsStore } from "@/store/useAchievementsStore";
 
 import styles from "./AlinoAppLayout.module.css";
@@ -91,8 +92,10 @@ export const AppContent = ({
       <RealtimeProvider />
       <ModalRenderer />
       {isAchievementsGalleryOpen && <AchievementsGalleryModal />}
-      <CompanionOverlayHost />
-      {canAccessAssistantChat && <AIAssistantChat />}
+      <FloatingLayer>
+        <CompanionOverlayHost />
+        {canAccessAssistantChat && <AIAssistantChat />}
+      </FloatingLayer>
       <section className={styles.topButtons}>
         <StreakSection />
         <ShopSection />

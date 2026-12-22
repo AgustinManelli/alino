@@ -1,0 +1,41 @@
+.floatingLayer {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.cornerRight {
+  right: 20px;
+  align-items: flex-end;
+}
+
+.cornerLeft {
+  left: 20px;
+  align-items: flex-start;
+}
+
+.dockItems {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: inherit;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.dockItems > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  .floatingLayer {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .cornerRight {
+    right: 16px;
+  }
+}

@@ -23,8 +23,10 @@ import {
 } from "./ConversationsDrawer";
 import { ProactiveBubble } from "./ProactiveBubble";
 import { syncFrontendAfterAIOperation } from "@/lib/ai/agent/syncFrontend";
-import { usePomodoroStore } from "@/store/usePomodoroStore";
 import { useUserDataStore } from "@/store/useUserDataStore";
+import { useSyncStore } from "@/store/useSyncStore";
+import { useFloatingLayerStore } from "@/store/useFloatingLayerStore";
+import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
 import { hasAIFeatureAccess } from "@/lib/ai/permissions";
 import { customToast } from "@/lib/toasts";
 import styles from "./AIAssistantChat.module.css";
@@ -64,7 +66,6 @@ const CHAR_WARNING_THRESHOLD = 3500;
 const CHAT_PREFS_STORAGE_KEY = "alino_ai_chat_prefs";
 const DEFAULT_CHAT_PREFS: AssistantChatPreferences = {
   proactiveTips: true,
-  showTimestamps: true,
   enterToSend: true,
 };
 
@@ -73,40 +74,18 @@ export const AIAssistantChat = () => {
   const router = useRouter();
 
   const user = useUserDataStore((state) => state.user);
+  const isOnline = useSyncStore((state) => state.isOnline);
+  const corner = useFloatingLayerStore((state) => state.corner);
+  const isMobile = usePlatformInfoStore((state) => state.isMobile);
+  const effectiveCorner = isMobile ? "bottom-right" : corner;
   const canAccess = hasAIFeatureAccess(user?.tier, "assistant_chat");
-
-  const isPomodoroRunning = usePomodoroStore((state) => state.isRunning);
-  const pomodoroMode = usePomodoroStore((state) => state.mode);
-  const pomodoroTimeLeft = usePomodoroStore((state) => state.timeLeft);
-  const pomodoroWorkTime = usePomodoroStore((state) => state.settings.workTime);
-
-  const isPomodoroActive =
-    isPomodoroRunning ||
-    pomodoroMode !== "work" ||
-    pomodoroTimeLeft < pomodoroWorkTime * 60;
-
-  const [isPomodoroVisible, setIsPomodoroVisible] = useState(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isPomodoroActive) {
-      setIsPomodoroVisible(true);
-    } else {
-      timer = setTimeout(() => {
-        setIsPomodoroVisible(false);
-      }, 10400);
-    }
-    return () => clearTimeout(timer);
-  }, [isPomodoroActive]);
-
-  const triggerBottom = isPomodoroVisible ? 94 : 24;
-  const chatBottom = isPomodoroVisible ? 160 : 90;
 
   const [isOpen, setIsOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingConversation, setLoadingConversation] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [hasMoreMessages, setHasMoreMessages] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -124,10 +103,6 @@ export const AIAssistantChat = () => {
         proactiveTips:
           typeof parsed.proactiveTips === "boolean"
             ? parsed.proactiveTips
-            : true,
-        showTimestamps:
-          typeof parsed.showTimestamps === "boolean"
-            ? parsed.showTimestamps
             : true,
         enterToSend:
           typeof parsed.enterToSend === "boolean" ? parsed.enterToSend : true,
@@ -220,6 +195,18 @@ export const AIAssistantChat = () => {
   }, [messages, loading, scrollToBottom]);
 
   useEffect(() => {
+    const handleCloseRequest = () => {
+      setIsOpen(false);
+    };
+    window.addEventListener("alino-close-assistant-chat", handleCloseRequest);
+    return () =>
+      window.removeEventListener(
+        "alino-close-assistant-chat",
+        handleCloseRequest,
+      );
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
         if (isDrawerOpen) {
@@ -236,7 +223,7 @@ export const AIAssistantChat = () => {
   const handleSelectConversation = async (id: string) => {
     if (id === conversationId) return;
     setConversationId(id);
-    setLoading(true);
+    setLoadingConversation(true);
     setPendingConfirmation(null);
 
     try {
@@ -269,7 +256,7 @@ export const AIAssistantChat = () => {
     } catch (err: unknown) {
       console.warn("[AIAssistantChat] Error loading conversation:", err);
     } finally {
-      setLoading(false);
+      setLoadingConversation(false);
     }
   };
 
@@ -371,6 +358,11 @@ export const AIAssistantChat = () => {
   );
 
   const handleSendMessage = async (textToSend?: string) => {
+    if (!isOnline) {
+      customToast.warning(t("errors.OFFLINE"));
+      return;
+    }
+
     const rawText = (textToSend ?? inputValue).trim();
     if (!rawText || loading || isSendingRef.current) return;
 
@@ -468,6 +460,10 @@ export const AIAssistantChat = () => {
 
   const handleConfirmAction = async () => {
     if (!pendingConfirmation || loading || isSendingRef.current) return;
+    if (!isOnline) {
+      customToast.warning(t("errors.OFFLINE"));
+      return;
+    }
 
     isSendingRef.current = true;
     setLoading(true);
@@ -610,12 +606,16 @@ export const AIAssistantChat = () => {
   }
 
   return (
-    <>
+    <motion.div
+      layout="position"
+      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+      className={styles.assistantAnchor}
+    >
       {chatPrefs.proactiveTips && (
         <ProactiveBubble
           onOpenChat={() => setIsOpen(true)}
           isChatOpen={isOpen}
-          bottomOffset={triggerBottom}
+          side={effectiveCorner === "bottom-left" ? "right" : "left"}
         />
       )}
 
@@ -626,8 +626,8 @@ export const AIAssistantChat = () => {
         aria-label={t("triggerLabel")}
         title={t("triggerLabel")}
         whileTap={{ scale: 0.92 }}
-        initial={{ opacity: 0, scale: 0.8, bottom: triggerBottom }}
-        animate={{ opacity: 1, scale: 1, bottom: triggerBottom }}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", stiffness: 350, damping: 28 }}
       >
         <UserAvatar
@@ -645,9 +645,13 @@ export const AIAssistantChat = () => {
         {isOpen && (
           <motion.div
             ref={chatWindowRef}
-            className={styles.chatWindow}
-            initial={{ opacity: 0, scale: 0.92, y: 20, bottom: chatBottom }}
-            animate={{ opacity: 1, scale: 1, y: 0, bottom: chatBottom }}
+            className={`${styles.chatWindow} ${
+              effectiveCorner === "bottom-left"
+                ? styles.chatWindowLeft
+                : styles.chatWindowRight
+            }`}
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ type: "spring", stiffness: 350, damping: 28 }}
           >
@@ -782,7 +786,7 @@ export const AIAssistantChat = () => {
                         <span>{m.content}</span>
                       )}
                     </div>
-                    {chatPrefs.showTimestamps && m.timestamp && (
+                    {m.timestamp && (
                       <span className={styles.messageTimestamp}>
                         {m.timestamp}
                       </span>
@@ -813,21 +817,28 @@ export const AIAssistantChat = () => {
             </div>
 
             <footer className={styles.chatFooter}>
+              {!isOnline && (
+                <div className={styles.offlineBanner}>{t("offlineBanner")}</div>
+              )}
               <QuickSuggestions
                 onSelect={(prompt) => handleSendMessage(prompt)}
-                disabled={loading}
+                disabled={loading || loadingConversation || !isOnline}
               />
-              <div className={styles.inputWrapper}>
+              <div
+                className={`${styles.inputWrapper}${!isOnline ? " " + styles.inputWrapperDisabled : ""}`}
+              >
                 <textarea
                   ref={inputRef}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={t("inputPlaceholder")}
+                  placeholder={
+                    isOnline ? t("inputPlaceholder") : t("offlinePlaceholder")
+                  }
                   className={styles.chatInput}
                   rows={1}
                   maxLength={MAX_MESSAGE_LENGTH}
-                  disabled={loading}
+                  disabled={loading || loadingConversation || !isOnline}
                 />
                 {inputValue.length >= CHAR_WARNING_THRESHOLD && (
                   <span
@@ -839,7 +850,12 @@ export const AIAssistantChat = () => {
                 <button
                   className={styles.sendButton}
                   onClick={() => handleSendMessage()}
-                  disabled={loading || !inputValue.trim()}
+                  disabled={
+                    loading ||
+                    loadingConversation ||
+                    !isOnline ||
+                    !inputValue.trim()
+                  }
                   type="button"
                   aria-label={t("send")}
                   title={t("send")}
@@ -851,6 +867,6 @@ export const AIAssistantChat = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </motion.div>
   );
 };

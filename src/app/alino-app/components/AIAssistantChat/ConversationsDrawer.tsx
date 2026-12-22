@@ -21,7 +21,6 @@ import styles from "./AIAssistantChat.module.css";
 
 export interface AssistantChatPreferences {
   proactiveTips: boolean;
-  showTimestamps: boolean;
   enterToSend: boolean;
 }
 
@@ -484,29 +483,6 @@ export const ConversationsDrawer = ({
                           action={() =>
                             onUpdatePreferences({
                               proactiveTips: !preferences.proactiveTips,
-                            })
-                          }
-                        />
-                      </div>
-
-                      <div className={styles.drawerToggleRow}>
-                        <div className={styles.drawerToggleText}>
-                          <span className={styles.drawerToggleTitle}>
-                            {t("settings.showTimestamps", {
-                              defaultValue: "Hora en mensajes",
-                            })}
-                          </span>
-                          <span className={styles.drawerToggleDesc}>
-                            {t("settings.showTimestampsDesc", {
-                              defaultValue: "Mostrar la hora de cada mensaje",
-                            })}
-                          </span>
-                        </div>
-                        <Switch
-                          value={preferences.showTimestamps}
-                          action={() =>
-                            onUpdatePreferences({
-                              showTimestamps: !preferences.showTimestamps,
                             })
                           }
                         />

@@ -9,7 +9,7 @@ import styles from "./AIAssistantChat.module.css";
 interface Props {
   onOpenChat: () => void;
   isChatOpen: boolean;
-  bottomOffset: number;
+  side: "left" | "right";
 }
 
 const TIPS = [
@@ -22,7 +22,7 @@ const TIPS = [
 export const ProactiveBubble = ({
   onOpenChat,
   isChatOpen,
-  bottomOffset,
+  side,
 }: Props) => {
   const { t } = useTranslation(["assistant"]);
   const [visible, setVisible] = useState(false);
@@ -81,11 +81,15 @@ export const ProactiveBubble = ({
     <AnimatePresence>
       {visible && !isChatOpen && (
         <motion.div
-          className={styles.proactiveBubble}
+          className={`${styles.proactiveBubble} ${
+            side === "right"
+              ? styles.proactiveBubbleOnRight
+              : styles.proactiveBubbleOnLeft
+          }`}
           data-assistant-ignore-outside="true"
-          initial={{ opacity: 0, scale: 0.9, x: 12, bottom: bottomOffset + 6 }}
-          animate={{ opacity: 1, scale: 1, x: 0, bottom: bottomOffset + 6 }}
-          exit={{ opacity: 0, scale: 0.9, x: 12 }}
+          initial={{ opacity: 0, scale: 0.9, x: side === "right" ? -12 : 12 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          exit={{ opacity: 0, scale: 0.9, x: side === "right" ? -12 : 12 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           onClick={onOpenChat}
         >

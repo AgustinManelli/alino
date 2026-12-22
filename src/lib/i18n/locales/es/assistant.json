@@ -11,6 +11,7 @@
   "actionError": "Error al confirmar la acción.",
   "sendError": "Error al procesar la solicitud con el asistente.",
   "errors": {
+    "OFFLINE": "Necesitás conexión a internet para usar el asistente de IA.",
     "RATE_LIMIT_EXCEEDED": "Enviaste demasiados mensajes seguidos. Esperá un momento antes de volver a intentar.",
     "INVALID_INPUT": "El mensaje no es válido o supera el máximo permitido (4000 caracteres).",
     "AI_LIMIT_EXCEEDED": "Alcanzaste tu límite de créditos de IA.",
@@ -24,6 +25,8 @@
   "welcomeDesc": "Puedo ayudarte a organizar tus tareas, crear listas, revisar tu productividad y gestionar tu espacio de trabajo.",
   "thinking": "Escribiendo...",
   "inputPlaceholder": "Escribe tu consulta o pide una acción...",
+  "offlinePlaceholder": "Sin conexión a internet...",
+  "offlineBanner": "El asistente de IA requiere conexión a internet.",
   "send": "Enviar mensaje",
   "conversations": "Historial",
   "conversationsTitle": "Conversaciones anteriores",

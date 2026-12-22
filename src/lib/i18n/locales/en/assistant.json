@@ -11,6 +11,7 @@
   "actionError": "Error confirming the action.",
   "sendError": "Error processing request with assistant.",
   "errors": {
+    "OFFLINE": "You need an internet connection to use the AI assistant.",
     "RATE_LIMIT_EXCEEDED": "You sent too many messages in a row. Please wait a moment and try again.",
     "INVALID_INPUT": "The message is invalid or exceeds the maximum length (4000 characters).",
     "AI_LIMIT_EXCEEDED": "You have reached your AI credit limit.",
@@ -24,6 +25,8 @@
   "welcomeDesc": "I can help you organize tasks, create lists, check your productivity, and manage your workspace.",
   "thinking": "Typing...",
   "inputPlaceholder": "Type your query or request an action...",
+  "offlinePlaceholder": "No internet connection...",
+  "offlineBanner": "The AI assistant requires an internet connection.",
   "send": "Send message",
   "conversations": "History",
   "conversationsTitle": "Previous conversations",

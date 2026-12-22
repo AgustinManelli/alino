@@ -1,14 +1,16 @@
 "use client";
 
 import React, { memo, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { usePomodoroStore } from "@/store/usePomodoroStore";
+import { useFloatingLayerStore } from "@/store/useFloatingLayerStore";
+import { usePlatformInfoStore } from "@/store/usePlatformInfoStore";
 import type { CompanionProps } from "@/types/widgetContract";
 import styles from "./MiniIndicator.module.css";
 
 interface Props extends CompanionProps {}
 
 const GRACE_PERIOD_MS = 10000;
-const ANIMATION_DURATION_MS = 400;
 
 export const MiniIndicator = memo(
   ({ onClick, className = "", size = "medium" }: Props) => {
@@ -25,32 +27,26 @@ export const MiniIndicator = memo(
     } = usePomodoroStore();
 
     const isCurrentlyActive = isActive();
+    const corner = useFloatingLayerStore((state) => state.corner);
+    const isMobile = usePlatformInfoStore((state) => state.isMobile);
+    const panelOnRight = !isMobile && corner === "bottom-left";
 
-    const [isMounted, setIsMounted] = useState(false);
-    const [isVisible, setIsVisible] = useState(false);
+    const [shouldShow, setShouldShow] = useState(false);
     const [isHovering, setIsHovering] = useState(false);
 
     useEffect(() => {
       let graceTimer: NodeJS.Timeout;
-      let animationTimer: NodeJS.Timeout;
 
       if (isCurrentlyActive || isHovering) {
-        setIsMounted(true);
-        animationTimer = setTimeout(() => {
-          setIsVisible(true);
-        }, 20);
+        setShouldShow(true);
       } else {
         graceTimer = setTimeout(() => {
-          setIsVisible(false);
-          animationTimer = setTimeout(() => {
-            setIsMounted(false);
-          }, ANIMATION_DURATION_MS);
+          setShouldShow(false);
         }, GRACE_PERIOD_MS);
       }
 
       return () => {
         clearTimeout(graceTimer);
-        clearTimeout(animationTimer);
       };
     }, [isCurrentlyActive, isHovering]);
 
@@ -58,10 +54,6 @@ export const MiniIndicator = memo(
       () => formatTime(timeLeft),
       [formatTime, timeLeft]
     );
-
-    if (!isMounted) {
-      return null;
-    }
 
     const progress = getProgress();
     const currentMode = modes[mode];
@@ -84,52 +76,62 @@ export const MiniIndicator = memo(
     };
 
     return (
-      <div
-        className={`${styles.container} ${styles[size]} ${isVisible ? styles.visible : ""} ${isRunning ? styles.running : ""} ${className}`}
-        onClick={handleMainClick}
-        onMouseEnter={() => setIsHovering(true)}
-        onMouseLeave={() => setIsHovering(false)}
-        style={{ "--mode-color": currentMode.color } as React.CSSProperties}
-      >
-        <div className={styles.controlsPanel}>
-          <div className={styles.controlsContent}>
-            <div className={styles.modeLabel}>{currentMode.label}</div>
-            <div className={styles.controlButtons}>
-              <button
-                className={`${styles.controlBtn} ${styles.primaryBtn}`}
-                onClick={handleToggleTimer}
-              >
-                {isRunning ? "Pausar" : "Iniciar"}
-              </button>
-              <button
-                className={`${styles.controlBtn} ${styles.secondaryBtn}`}
-                onClick={handleResetTimer}
-              >
-                Reiniciar
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.timerSection}>
-          <div
-            className={`${styles.timeDisplay} ${isRunning ? styles.timeRunning : ""}`}
+      <AnimatePresence initial={false} mode="popLayout">
+        {shouldShow && (
+          <motion.div
+            key="pomodoro-mini-indicator"
+            layout
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 12 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            className={`${styles.container} ${styles[size]} ${styles.visible} ${isRunning ? styles.running : ""} ${panelOnRight ? styles.panelRight : ""} ${className}`}
+            onClick={handleMainClick}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            style={{ "--mode-color": currentMode.color } as React.CSSProperties}
           >
-            <div className={styles.timeContainer}>{formattedTime}</div>
-          </div>
-          <div className={styles.progressContainer}>
-            <div className={styles.progressTrack}>
-              <div
-                className={`${styles.progressBar} ${isRunning ? styles.animatedBar : ""}`}
-                style={{
-                  width: `${progress}%`,
-                  backgroundColor: modes[mode].color,
-                }}
-              ></div>
+            <div className={styles.controlsPanel}>
+              <div className={styles.controlsContent}>
+                <div className={styles.modeLabel}>{currentMode.label}</div>
+                <div className={styles.controlButtons}>
+                  <button
+                    className={`${styles.controlBtn} ${styles.primaryBtn}`}
+                    onClick={handleToggleTimer}
+                  >
+                    {isRunning ? "Pausar" : "Iniciar"}
+                  </button>
+                  <button
+                    className={`${styles.controlBtn} ${styles.secondaryBtn}`}
+                    onClick={handleResetTimer}
+                  >
+                    Reiniciar
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+
+            <div className={styles.timerSection}>
+              <div
+                className={`${styles.timeDisplay} ${isRunning ? styles.timeRunning : ""}`}
+              >
+                <div className={styles.timeContainer}>{formattedTime}</div>
+              </div>
+              <div className={styles.progressContainer}>
+                <div className={styles.progressTrack}>
+                  <div
+                    className={`${styles.progressBar} ${isRunning ? styles.animatedBar : ""}`}
+                    style={{
+                      width: `${progress}%`,
+                      backgroundColor: modes[mode].color,
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
   }
 );

@@ -1,7 +1,5 @@
 .container {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom) + 15px);
-  right: 15px;
+  position: relative;
   z-index: 1000;
   cursor: pointer;
   display: flex;
@@ -114,6 +112,11 @@
   right: calc(100% + 10px);
 }
 
+.panelRight .controlsPanel {
+  right: auto;
+  left: calc(100% + 10px);
+}
+
 .container:hover .controlsPanel {
   opacity: 1;
   visibility: visible;
@@ -128,6 +131,11 @@
   right: -15px;
   width: 20px;
   background: transparent;
+}
+
+.panelRight .controlsPanel::after {
+  right: auto;
+  left: -15px;
 }
 
 .controlsContent {

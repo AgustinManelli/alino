@@ -1,7 +1,11 @@
+.assistantAnchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .floatingTrigger {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
+  position: relative;
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -29,23 +33,28 @@
 }
 
 .chatWindow {
-  position: fixed;
-  bottom: 90px;
-  right: 24px;
+  position: absolute;
+  bottom: calc(100% + 12px);
   z-index: 9999;
   width: 390px;
   height: 580px;
   max-height: calc(100vh - 110px);
   display: flex;
   flex-direction: column;
-  background-color: var(--background-container-translucent);
-  backdrop-filter: blur(10px) saturate(180%);
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  background-color: var(--background-container);
   border: 1px solid var(--border-container-color);
   border-radius: 20px;
   box-shadow: var(--shadow-floating);
   overflow: hidden;
   box-sizing: border-box;
+}
+
+.chatWindowRight {
+  right: 0;
+}
+
+.chatWindowLeft {
+  left: 0;
 }
 
 .chatHeader {
@@ -582,6 +591,28 @@
   font-weight: 600;
 }
 
+.inputWrapperDisabled {
+  opacity: 0.65;
+}
+
+.offlineBanner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 14px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: var(--background-over-container);
+  border: 1px solid var(--border-container-color);
+  color: var(--placeholder-text-color);
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+
 .sendButton {
   display: flex;
   align-items: center;
@@ -614,8 +645,9 @@
 }
 
 .proactiveBubble {
-  position: fixed;
-  right: 90px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 9998;
   display: flex;
   align-items: center;
@@ -630,6 +662,7 @@
     rgba(12, 20, 66, 0.04) 0px 4px 12px,
     rgba(12, 20, 66, 0.08) 0px 12px 28px;
   cursor: pointer;
+  width: max-content;
   max-width: 280px;
   user-select: none;
   transition:
@@ -637,29 +670,53 @@
     transform 0.15s ease;
 }
 
+.proactiveBubbleOnLeft {
+  right: calc(100% + 12px);
+}
+
+.proactiveBubbleOnRight {
+  left: calc(100% + 12px);
+}
+
 .proactiveBubble:hover {
   border-color: var(--alino-secondary-color);
-  transform: translateY(-1px);
+  transform: translateY(calc(-50% - 1px));
 }
 
 .proactiveBubble::after {
   content: "";
   position: absolute;
-  right: -6px;
   top: 50%;
-  transform: translateY(-50%) rotate(45deg);
   width: 10px;
   height: 10px;
   background: var(--background-container);
-  border-top: 1px solid var(--border-container-color);
-  border-right: 1px solid var(--border-container-color);
-  border-top-right-radius: 2px;
   transition: border-color 0.15s ease;
 }
 
-.proactiveBubble:hover::after {
+.proactiveBubbleOnLeft::after {
+  right: -6px;
+  transform: translateY(-50%) rotate(45deg);
+  border-top: 1px solid var(--border-container-color);
+  border-right: 1px solid var(--border-container-color);
+  border-top-right-radius: 2px;
+}
+
+.proactiveBubbleOnRight::after {
+  left: -6px;
+  transform: translateY(-50%) rotate(45deg);
+  border-bottom: 1px solid var(--border-container-color);
+  border-left: 1px solid var(--border-container-color);
+  border-bottom-left-radius: 2px;
+}
+
+.proactiveBubbleOnLeft:hover::after {
   border-top-color: var(--alino-secondary-color);
   border-right-color: var(--alino-secondary-color);
+}
+
+.proactiveBubbleOnRight:hover::after {
+  border-bottom-color: var(--alino-secondary-color);
+  border-left-color: var(--alino-secondary-color);
 }
 
 .proactiveBubbleIcon {
@@ -1162,20 +1219,21 @@
   }
 }
 
-@media (max-width: 480px) {
-  .chatWindow {
+@media (max-width: 768px) {
+  .chatWindow,
+  .chatWindowRight,
+  .chatWindowLeft {
+    position: fixed;
     right: 12px;
     left: 12px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
     width: auto;
-    height: 520px;
+    height: min(680px, calc(100dvh - 110px));
+    max-height: calc(100dvh - 110px);
   }
 
-  .floatingTrigger {
-    right: 20px;
-  }
-
-  .proactiveBubble {
-    right: 82px;
+  .proactiveBubbleOnLeft {
+    right: calc(100% + 10px);
     max-width: 220px;
   }
 }
