@@ -27,8 +27,9 @@ import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
 import {
   computeSidebarDropEdge,
-  generateCleanDragPreview,
   isSidebarDragData,
+  removeCustomDragGhost,
+  startCustomDragGhost,
   type SidebarDropEdge,
 } from "../DraggableBoard/utils/sidebarDnd";
 
@@ -274,15 +275,22 @@ export const SortableFolder = memo(function SortableFolder({
           id: folder.folder_id,
           parentFolderId: null,
         }),
-        onGenerateDragPreview: ({ nativeSetDragImage }) => {
-          generateCleanDragPreview({
-            sourceElement: headerEl,
+        onGenerateDragPreview: ({ nativeSetDragImage, location }) => {
+          startCustomDragGhost(
             nativeSetDragImage,
-            ...folderPreviewDataRef.current,
-          });
+            {
+              sourceElement: headerEl,
+              ...folderPreviewDataRef.current,
+            },
+            location.current.input.clientX,
+            location.current.input.clientY,
+          );
         },
         onDragStart: () => setIsCurrentlyDraggingThis(true),
-        onDrop: () => setIsCurrentlyDraggingThis(false),
+        onDrop: () => {
+          removeCustomDragGhost();
+          setIsCurrentlyDraggingThis(false);
+        },
       }),
       dropTargetForElements({
         element: headerEl,

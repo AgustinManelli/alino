@@ -38,8 +38,9 @@ import { useSidebarSelectionStore } from "@/store/useSidebarSelectionStore";
 import { useFocusHighlightStore } from "@/store/useFocusHighlightStore";
 import {
   computeSidebarDropEdge,
-  generateCleanDragPreview,
   isSidebarDragData,
+  removeCustomDragGhost,
+  startCustomDragGhost,
   type SidebarDropEdge,
 } from "../DraggableBoard/utils/sidebarDnd";
 
@@ -282,16 +283,23 @@ export const ListCard = memo(({ list, inFolder = false }: ListCardProps) => {
           id: list.list_id,
           parentFolderId: list.folder ?? null,
         }),
-        onGenerateDragPreview: ({ nativeSetDragImage }) => {
+        onGenerateDragPreview: ({ nativeSetDragImage, location }) => {
           const previewEl = (divRef.current?.querySelector("a") ?? el) as HTMLElement;
-          generateCleanDragPreview({
-            sourceElement: previewEl,
+          startCustomDragGhost(
             nativeSetDragImage,
-            ...previewDataRef.current,
-          });
+            {
+              sourceElement: previewEl,
+              ...previewDataRef.current,
+            },
+            location.current.input.clientX,
+            location.current.input.clientY,
+          );
         },
         onDragStart: () => setIsDragging(true),
-        onDrop: () => setIsDragging(false),
+        onDrop: () => {
+          removeCustomDragGhost();
+          setIsDragging(false);
+        },
       }),
       dropTargetForElements({
         element: el,

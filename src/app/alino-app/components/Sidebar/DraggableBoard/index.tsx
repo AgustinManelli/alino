@@ -20,6 +20,8 @@ import { useCombinedItems } from "./hooks/useCombinedItems";
 import {
   isSidebarDragData,
   isSidebarDropTargetData,
+  removeCustomDragGhost,
+  updateCustomDragGhostPosition,
 } from "./utils/sidebarDnd";
 import { PinnedLists } from "./parts/PinnedLists";
 import { RootItems } from "./parts/RootItems";
@@ -109,6 +111,10 @@ export const DraggableBoard = () => {
         }
       },
       onDrag: ({ source, location }) => {
+        updateCustomDragGhostPosition(
+          location.current.input.clientX,
+          location.current.input.clientY,
+        );
         const sourceData = source.data;
         if (!isSidebarDragData(sourceData) || sourceData.kind !== "list") {
           clearExpandTimer();
@@ -139,6 +145,7 @@ export const DraggableBoard = () => {
       },
       onDrop: ({ source, location }) => {
         clearExpandTimer();
+        removeCustomDragGhost();
         setIsDraggingAny(false);
 
         const sourceData = source.data;
@@ -277,6 +284,7 @@ export const DraggableBoard = () => {
 
     return () => {
       clearExpandTimer();
+      removeCustomDragGhost();
       cleanup();
     };
   }, [requestExpandFolder, updateIndexFolders, updateIndexList]);
